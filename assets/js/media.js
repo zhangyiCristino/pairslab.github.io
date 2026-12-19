@@ -16,11 +16,16 @@
       return;
     }
     if (video.dataset.loaded !== 'true') {
-      video.querySelectorAll('source[data-src]').forEach(source => { source.src = source.dataset.src; });
+      if (video.dataset.src) video.src = video.dataset.src;
+      else video.querySelectorAll('source[data-src]').forEach(source => { source.src = source.dataset.src; });
       video.dataset.loaded = 'true';
       video.load();
     }
-    if (video.paused) video.play().catch(() => {});
+    if (video.paused && !video.ended && !video.dataset.previewEnded) video.play().catch(error => {
+      if (error.name === 'NotAllowedError' && video.hasAttribute('data-hero-video')) {
+        video.dispatchEvent(new Event('autoplayblocked'));
+      }
+    });
   });
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

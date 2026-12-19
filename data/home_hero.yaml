@@ -1,6 +1,7 @@
 - image: images/hero/hkustgz-administration.jpg
+  name: PAIRS Lab
+  compact: Lab
   label: HKUST(GZ) administration building and Red Bird plaza
-  position: center
   title: Physical AI and Robotic Systems Lab
   lede: Trustworthy and scalable Physical AI for human–machine symbiosis.
   primary_label: Research
@@ -10,46 +11,18 @@
   source_page: https://www.hkust-gz.edu.cn/2024/05/10/campus-scenery/
   source_asset: https://material.hkust-gz.edu.cn/wp-content/uploads/2024/05/行政楼-2048x1126.jpg
 
-- image: images/hero/hkustgz-campus-aerial.jpg
-  label: Aerial view of HKUST(GZ) and its surrounding environment
-  video: media/research/demos/radarocc-snow.mp4
-  position: center
-  title: Robust Perception and Autonomous Navigation
-  lede: We develop multimodal, learning-based autonomy for firefighting, disaster response, emergency rescue, and other environments where conventional robotic systems are most likely to fail.
-  primary_label: Explore direction
-  primary_url: research/#robust-autonomy
-  secondary_label: Research overview
-  secondary_url: research/
+- direction: robust-autonomy
+  compact: Navigation
+  lede: We combine radar, thermal imaging and other sensors to help robots detect obstacles and navigate safely in poor visibility.
 
-- image: images/physical-ai-lab.jpg
-  label: Robot manipulation and physical interaction in the laboratory
-  video: media/research/demos/palm-progress.mp4
-  position: center
-  title: Long-Horizon Manipulation and Agentic Robotics
-  lede: We integrate perception, memory, navigation, and manipulation so robots can preserve context, track task progress, and recover across extended multi-step tasks.
-  primary_label: Explore direction
-  primary_url: research/#embodied-autonomy
-  secondary_label: Research overview
-  secondary_url: research/
+- direction: embodied-autonomy
+  compact: Robotics
+  lede: We study how robots plan multi-step tasks, remember what they have done and recover when a step goes wrong.
 
-- image: images/hero/hkustgz-core-sunset.jpg
-  label: HKUST(GZ) core area at sunset
-  video: media/research/demos/thermohands.mp4
-  position: 55% 45%
-  title: Human Motion and Physical Interaction Sensing
-  lede: We integrate radar, vision, sEMG, inertial, and force sensing to understand human motion, physical contact, interaction forces, and behavioral intent.
-  primary_label: Explore direction
-  primary_url: research/#human-sensing
-  secondary_label: Research overview
-  secondary_url: research/
+- direction: human-sensing
+  compact: Sensing
+  lede: We combine radar, vision and wearable sensors to measure how people move, activate their muscles and apply force.
 
-- image: images/hero/hkustgz-campus-night.jpg
-  label: HKUST(GZ) campus at night
-  video: media/research/demos/radargen.mp4
-  position: center
-  title: Generative Simulation and Robot Learning
-  lede: We turn real-world scenes and demonstrations into scalable virtual environments, interaction data, and learning pipelines that generalize across tasks, objects, and robot embodiments.
-  primary_label: Explore direction
-  primary_url: research/#scalable-physical-ai
-  secondary_label: Research overview
-  secondary_url: research/
+- direction: scalable-physical-ai
+  compact: Simulation
+  lede: We recreate real scenes in simulation and generate training data to help robots adapt to new objects, tasks and environments.

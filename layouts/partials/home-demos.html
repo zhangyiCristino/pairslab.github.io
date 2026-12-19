@@ -1,0 +1,37 @@
+{{- /* Use the Research cards as the single list of demos, including multi-video cards. */ -}}
+{{- $options := slice -}}
+{{- $seen := slice -}}
+{{- range $topic := index site.Data.research_topics .direction -}}
+  {{- $clips := $topic.demos | default slice -}}
+  {{- if and (not $clips) $topic.demo -}}
+    {{- $clips = slice (dict "src" $topic.demo "preview" $topic.preview) -}}
+  {{- end -}}
+  {{- range $clip := $clips -}}
+    {{- $src := $clip.src -}}
+    {{- if or (not $src) (in $seen $src) }}{{ continue }}{{ end -}}
+    {{- $local := strings.TrimPrefix "/" $src -}}
+    {{- if and (hasPrefix $local "media/") (not (fileExists (path.Join "static" $local))) -}}
+      {{- warnf "Missing Research demo %q, skipping it on the homepage" $src -}}
+      {{- continue -}}
+    {{- end -}}
+    {{- $seen = $seen | append $src -}}
+    {{- $preview := $clip.preview | default $src -}}
+    {{- $image := $clip.poster | default $topic.poster | default $.image -}}
+    {{- $label := $clip.label | default $topic.media_label | default "Research demo" -}}
+    {{- $captions := slice $label -}}
+    {{- /* A matching homepage edit is optional. New uploads work without one. */ -}}
+    {{- $stem := path.BaseName $src -}}
+    {{- $edited := printf "media/home/%s.mp4" $stem -}}
+    {{- $still := printf "images/hero/%s.jpg" $stem -}}
+    {{- if and (eq (path.Dir $local) "media/research/demos") (fileExists (path.Join "static" $edited)) (resources.Get $still) -}}
+      {{- $preview = $edited -}}
+      {{- $image = $still -}}
+      {{- with index site.Data.home_demos $stem -}}
+        {{- $label = .label -}}
+        {{- $captions = .captions -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $options -}}

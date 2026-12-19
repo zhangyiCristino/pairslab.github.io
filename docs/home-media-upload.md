@@ -1,13 +1,22 @@
 # Homepage research media
 
-The homepage has four research-media slots, one for each top-level research direction. Their public sources are configured in `data/research_media.yaml`.
+## Homepage slideshow
 
-The current edition uses figures from PAIRS Lab publications rather than synthetic concept videos:
+Add videos to the appropriate Research card in `data/research_topics.yaml`. The homepage reads that list on every Hugo build. Adding, moving or removing a video there updates the corresponding homepage selection automatically. Each direction cycles through its videos in random order before repeating. Clicking the same direction again draws another video.
 
-1. Robust autonomy — GUIDE
-2. Human sensing — M4Human
-3. Embodied autonomy — PALM
-4. Scalable Physical AI — Physion-Eval
+1. Put the recording in `static/media/research/demos/` with a unique filename. Use a browser-compatible format such as H.264 MP4.
+2. Under the matching direction, set the card's `demo` to a path like `media/research/demos/new-recording.mp4`. For multiple recordings use a `demos` list with one `src` per entry. Each entry can have its own `poster`, `preview` and short `label`.
+3. Rebuild the site. The carousel skips image-only cards and duplicate sources within a direction. It shows the direction's image when no videos are available.
+
+The player uses an optional `preview` or plays up to 12 seconds of the original. The thumbnail uses the clip's poster, the card poster or the direction image, in that order. **Full demo** always opens the original. The `data/home_hero.yaml` file controls introductory text and mobile labels. Direction names come from `data/research.yaml`.
+
+For an optional custom edit of `new-recording.mp4`, provide both `static/media/home/new-recording.mp4` and `static/images/hero/new-recording.jpg`. The homepage prefers that pair. You can add an accessible description and one or two panel captions to `data/home_demos.yaml` keyed by `new-recording`. If you replace the original, regenerate or remove the matching pair.
+
+Run `./scripts/build-home-demos.sh` with FFmpeg and libx264 to reproduce the existing edits. The crop coordinates are specific to those recordings. The regular Hugo build requires no video processing.
+
+## Research Directions grid
+
+The separate grid below News uses the publication figures configured in `data/research_media.yaml`. Its four slots correspond to the IDs in `data/research.yaml`.
 
 ## Public media policy
 
@@ -16,6 +25,6 @@ The current edition uses figures from PAIRS Lab publications rather than synthet
 - Keep the four top-level slots aligned with the four entries in `data/research.yaml`; do not add a slot merely to fill space.
 - Do not publish AI-generated concept media as evidence of a research system or experiment.
 
-If an authentic lab demonstration is approved for publication, add its MP4 to a clearly named directory under `static/media/research/`, provide a representative still image as `poster`, and set `media_file` for the corresponding entry. Use a silent H.264 MP4, 16:9, 6–8 seconds, at 1280×720 or 1920×1080. Confirm participant consent, media ownership, and the accuracy of the accompanying text before committing it.
+For the separate grid, set `media_file` and `poster` in `data/research_media.yaml`. Use a silent H.264 MP4, 16:9, 6–8 seconds, at 1280×720 or 1920×1080. Confirm participant consent, media ownership, and the accuracy of the accompanying text before committing it.
 
 AI-generated motion drafts are internal previsualization only. The helper script writes them to `working-assets/research-video-drafts/`, which Hugo does not publish. Never reference those files from `data/research_media.yaml` or `data/research.yaml`.

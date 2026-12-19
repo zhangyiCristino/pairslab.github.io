@@ -42,62 +42,189 @@
 
   const heroSlider = document.querySelector("[data-hero-slider]");
   if (heroSlider) {
-    const slides = Array.from(heroSlider.querySelectorAll("[data-hero-slide]"));
-    const copies = Array.from(heroSlider.querySelectorAll("[data-hero-copy]"));
-    const previous = heroSlider.querySelector("[data-hero-prev]");
-    const next = heroSlider.querySelector("[data-hero-next]");
+    const stage = heroSlider.querySelector(".hero-stage");
+    const status = heroSlider.querySelector("[data-hero-status]");
+    const slides = [...heroSlider.querySelectorAll("[data-hero-slide]")];
+    const choices = [...heroSlider.querySelectorAll("[data-hero-choice]")];
+    const toggle = heroSlider.querySelector("[data-hero-toggle]");
+    const dialog = heroSlider.querySelector("dialog");
+    const player = dialog.querySelector("video");
+    const prefersStill = () => reducedMotion.matches || !!navigator.connection?.saveData;
+    let paused = prefersStill();
     let currentIndex = 0;
     let inView = true;
     let timer;
 
-    const stopTimer = () => {
-      window.clearTimeout(timer);
-      timer = undefined;
+    // Draw without replacement for each direction. The first thumbnail previews
+    // the first draw without loading any of the videos or full-size posters.
+    const pickDemo = slides.map((slide, index) => {
+      const demos = [...slide.querySelectorAll("template[data-demo]")];
+      if (!demos.length) return null;
+      const video = slide.querySelector("[data-hero-video]");
+      const choice = choices[index];
+      let remaining = [];
+      let last;
+      const draw = () => {
+        if (!remaining.length) remaining = [...demos];
+        const pool = remaining.length > 1 ? remaining.filter(demo => demo !== last) : remaining;
+        last = pool[Math.floor(Math.random() * pool.length)];
+        remaining.splice(remaining.indexOf(last), 1);
+        choice.querySelector("img").src = last.dataset.thumb;
+        choice.classList.toggle("is-pair", last.content.childElementCount > 1);
+        return last;
+      };
+      let first = draw();
+      return () => {
+        const demo = first || draw();
+        first = null;
+        video.pause();
+        delete video.dataset.failed;
+        delete video.dataset.loaded;
+        delete video.dataset.previewEnded;
+        video.dataset.src = demo.dataset.preview;
+        video.toggleAttribute("data-untrimmed", demo.hasAttribute("data-untrimmed"));
+        video.poster = demo.dataset.poster;
+        video.setAttribute("aria-label", demo.dataset.label);
+        if (video.hasAttribute("src")) {
+          video.removeAttribute("src");
+          video.load();
+        }
+        slide.querySelector("figcaption").replaceChildren(demo.content.cloneNode(true));
+        slide.querySelector("[data-full-demo]").dataset.fullDemo = demo.dataset.demo;
+      };
+    });
+
+    // Let demos finish and hold the result. Keep keyboard focus on the current slide.
+    const schedule = () => {
+      clearTimeout(timer);
+      const slide = slides[currentIndex];
+      if (paused || !inView || document.hidden || dialog.open || slide.querySelector(":focus-visible")) return;
+      const video = slide.querySelector("video");
+      const finished = video?.ended || video?.dataset.previewEnded;
+      if (video && !finished && !video.dataset.failed) return;
+      timer = setTimeout(() => showSlide(currentIndex + 1), finished ? 1100 : 6500);
     };
 
-    const showSlide = (requestedIndex) => {
-      currentIndex = (requestedIndex + slides.length) % slides.length;
-      slides.forEach((slide, index) => slide.classList.toggle("is-active", index === currentIndex));
-      copies.forEach((copy, index) => {
-        const isActive = index === currentIndex;
-        copy.classList.toggle("is-active", isActive);
-        copy.setAttribute("aria-hidden", String(!isActive));
-        copy.querySelectorAll("a").forEach((link) => {
-          link.tabIndex = isActive ? 0 : -1;
-        });
-      });
-      const video = slides[currentIndex].querySelector("[data-hero-video]");
-      if (video?.dataset.poster && !video.poster) video.poster = video.dataset.poster;
+    const updatePlayback = () => {
+      heroSlider.dataset.previewsPaused = String(paused || dialog.open || !inView);
+      toggle.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
       document.dispatchEvent(new Event("pairs:mediachange"));
+      schedule();
     };
 
-    const scheduleNext = () => {
-      stopTimer();
-      if (slides.length < 2 || reducedMotion.matches || document.hidden || !inView) return;
-      timer = window.setTimeout(() => {
-        showSlide(currentIndex + 1);
-        scheduleNext();
-      }, 6500);
+    const showSlide = (index) => {
+      currentIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === currentIndex;
+        slide.classList.toggle("is-active", active);
+        slide.inert = !active;
+        slide.setAttribute("aria-hidden", String(!active));
+        choices[i].setAttribute("aria-pressed", String(active));
+      });
+      pickDemo[currentIndex]?.();
+      choices[currentIndex].style.removeProperty("--played");
+      updatePlayback();
     };
 
-    const selectSlide = (index) => {
-      showSlide(index);
-      scheduleNext();
+    const step = (offset) => {
+      showSlide(currentIndex + offset);
+      const title = slides[currentIndex].querySelector("h1, h2").textContent;
+      status.textContent = `${currentIndex + 1} of ${slides.length}. ${title}`;
     };
+    heroSlider.querySelectorAll("[data-hero-step]").forEach((button) => {
+      button.addEventListener("click", () => step(Number(button.dataset.heroStep)));
+    });
+    choices.forEach((button, index) => {
+      button.addEventListener("click", () => showSlide(index));
+    });
+    heroSlider.addEventListener("keydown", (event) => {
+      if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      step(event.key === "ArrowRight" ? 1 : -1);
+      if (!event.target.closest("[data-hero-step], [data-hero-toggle]")) {
+        choices[currentIndex].focus({ preventScroll: true });
+      }
+    });
 
-    previous?.addEventListener("click", () => selectSlide(currentIndex - 1));
-    next?.addEventListener("click", () => selectSlide(currentIndex + 1));
-    document.addEventListener("visibilitychange", scheduleNext);
-    reducedMotion.addEventListener?.("change", scheduleNext);
+    // Keep vertical page scrolling, pinch zoom and ordinary taps on the video.
+    let touchStart;
+    stage.addEventListener("touchstart", (event) => {
+      touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    stage.addEventListener("touchcancel", () => { touchStart = null; });
+    stage.addEventListener("touchend", (event) => {
+      if (!touchStart) return;
+      const dx = event.changedTouches[0].clientX - touchStart.clientX;
+      const dy = event.changedTouches[0].clientY - touchStart.clientY;
+      touchStart = null;
+      if (Math.abs(dx) < Math.max(44, Math.abs(dy) * 1.5)) return;
+      event.preventDefault();
+      step(dx < 0 ? 1 : -1);
+    });
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      updatePlayback();
+    });
+    heroSlider.querySelectorAll("[data-hero-video]").forEach((video) => {
+      video.addEventListener("timeupdate", () => {
+        if (slides[currentIndex].contains(video) && video.duration) {
+          const duration = video.hasAttribute("data-untrimmed") ? Math.min(12, video.duration) : video.duration;
+          choices[currentIndex].style.setProperty("--played", Math.min(100, 100 * video.currentTime / duration) + "%");
+          if (video.currentTime >= duration && duration < video.duration && !video.dataset.previewEnded) {
+            video.dataset.previewEnded = "true";
+            video.pause();
+            schedule();
+          }
+        }
+      });
+      video.addEventListener("ended", schedule);
+      video.addEventListener("autoplayblocked", () => {
+        paused = true;
+        updatePlayback();
+      });
+      video.addEventListener("error", () => {
+        if (!video.dataset.loaded) return;
+        video.dataset.failed = "true";
+        schedule();
+      }, true);
+      video.addEventListener("playing", () => {
+        delete video.dataset.failed;
+        schedule();
+      });
+    });
+
+    heroSlider.querySelectorAll("[data-full-demo]").forEach((button) => {
+      button.addEventListener("click", () => {
+        dialog.querySelector("h2").textContent = slides[currentIndex].getAttribute("aria-label");
+        player.src = button.dataset.fullDemo;
+        dialog.showModal();
+        updatePlayback();
+        player.play().catch(() => {}); // Native controls remain available.
+      });
+    });
+    dialog.addEventListener("close", () => {
+      player.removeAttribute("src");
+      player.load();
+      updatePlayback();
+    });
+    heroSlider.addEventListener("focusin", schedule);
+    heroSlider.addEventListener("focusout", () => queueMicrotask(schedule));
+    document.addEventListener("visibilitychange", schedule);
+    const followPreference = () => {
+      paused = prefersStill();
+      updatePlayback();
+    };
+    reducedMotion.addEventListener?.("change", followPreference);
+    navigator.connection?.addEventListener("change", followPreference);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        scheduleNext();
-      }).observe(heroSlider);
+        inView = entry.intersectionRatio >= .2;
+        body.classList.toggle("hero-in-view", entry.isIntersecting);
+        updatePlayback();
+      }, { threshold: [0, .2] }).observe(heroSlider);
     }
-
-    showSlide(0);
-    scheduleNext();
+    updatePlayback();
   }
 
   const revealItems = Array.from(document.querySelectorAll(".reveal"));
