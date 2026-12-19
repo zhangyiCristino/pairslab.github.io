@@ -1,5 +1,8 @@
 robust-autonomy:
   - title: End-to-End Goal-Initialized Navigation
+    short_title: GUIDE
+    outcome: The robot starts with a goal direction and no map. GUIDE combines depth images with the robot’s recent movements to steer around people and stay on course.
+    focus_camera: true
     summary: GUIDE learns directional awareness from depth and proprioceptive history, enabling a legged robot to navigate cluttered environments without continuous goal updates or prior maps.
     media_label: Real-world demo
     poster: images/publications/guide.jpg
@@ -12,6 +15,8 @@ robust-autonomy:
     attribution: 2026
 
   - title: All-Weather 3D Occupancy with 4D Radar
+    short_title: RadarOcc
+    outcome: When snow obscures the camera view, RadarOcc uses 4D radar to estimate which parts of the road are occupied. The red region marks the vehicle ahead.
     summary: RadarOcc uses 4D imaging radar to estimate dense 3D occupancy in adverse weather and lighting conditions where camera- and LiDAR-based perception can degrade.
     media_label: Adverse-weather demo
     poster: images/featured-radarocc.jpg
@@ -23,6 +28,8 @@ robust-autonomy:
     attribution: NeurIPS 2024
 
   - title: 4D Radar Scene Flow Estimation
+    short_title: Hidden Gems
+    outcome: Hidden Gems estimates how points in a radar scan move over time. The three views show object motion, moving and stationary regions, and the vehicle’s own path.
     summary: Hidden Gems learns scene flow from sparse 4D radar through cross-modal supervision, supporting motion segmentation and ego-motion estimation in dynamic driving scenes.
     poster: images/publications/hidden-gems.jpg
     fit: contain
@@ -45,6 +52,8 @@ robust-autonomy:
     attribution: CVPR 2023 Highlight
 
   - title: "FireNav: Hazard-Aware Navigation in Fire-ground Environment"
+    short_title: FireNav
+    outcome: In a simulated warehouse fire, we test whether a robot reaches its goal without a collision. We also measure the highest temperature it encounters and total heat exposure.
     summary: FireNav combines controllable fire simulation with synchronized thermal and 4D radar observations to benchmark PointGoal Navigation, evaluating goal completion and collision avoidance alongside peak temperature and cumulative heat exposure.
     media_label: Fire rescue
     poster: images/research/topics/firenav.jpg
@@ -53,16 +62,9 @@ robust-autonomy:
     attribution: Ongoing lab prototype · Not linked to a publication
 
 human-sensing:
-  - title: Wrist-Worn Muscle-Activity Sensing
-    summary: This lab demonstration shows a wrist-worn sensing setup collecting multichannel surface electromyography and inertial signals during hand gestures. The prototype supports our exploration of compact wearable measurements that connect muscle activation with motion and physical interaction.
-    media_label: Lab demonstration
-    poster: images/research/topics/wrist-semg-collection.png
-    demo: media/research/demos/wrist-semg-collection.mp4
-    preview: media/research/previews/wrist-semg-v1.mp4
-    fit: contain
-    attribution: Ongoing lab prototype · Not linked to a publication
-
   - title: Multimodal Human Motion Capture and Mesh Reconstruction
+    short_title: M4Human
+    outcome: We record a person with radar, depth cameras and motion capture at the same time. The paired recordings help us reconstruct a moving 3D body from radar.
     summary: M4Human synchronizes mmWave radar, RGB-D, and marker-based motion capture at scale, supporting radar-based reconstruction of articulated 3D human meshes.
     media_label: Dataset demo
     poster: images/featured-m4human.jpg
@@ -73,7 +75,20 @@ human-sensing:
     link_label: Explore M4Human
     attribution: CVPR 2026
 
+  - title: Wrist-Worn Muscle-Activity Sensing
+    short_title: Wrist sensing
+    outcome: A wristband records muscle activity and wrist motion during hand gestures. The traces show how the muscle signals change as the wearer moves their fingers.
+    summary: This lab demonstration shows a wrist-worn sensing setup collecting multichannel surface electromyography and inertial signals during hand gestures. The prototype supports our exploration of compact wearable measurements that connect muscle activation with motion and physical interaction.
+    media_label: Lab demonstration
+    poster: images/research/topics/wrist-semg-collection.png
+    demo: media/research/demos/wrist-semg-collection.mp4
+    preview: media/research/previews/wrist-semg-v1.mp4
+    fit: contain
+    attribution: Ongoing lab prototype · Not linked to a publication
+
   - title: Thermal Egocentric Hand Pose
+    short_title: ThermoHands
+    outcome: A wearable thermal camera tracks finger joints in 3D as a person handles objects. The comparison shows how the hands appear in visible light and thermal images.
     summary: ThermoHands captures articulated 3D hand motion from egocentric thermal images during object interactions, including conditions affected by darkness, glare, and handwear.
     media_label: Adverse-condition demo
     poster: images/research/topics/thermohands-conditions.jpg
@@ -89,6 +104,8 @@ human-sensing:
     attribution: SenSys 2025
 
   - title: mmWave Radar Human Motion Sensing
+    short_title: milliFlow
+    outcome: A radar scan captures only a few points on a moving person. milliFlow estimates how those points move between scans to track body motion without a camera.
     summary: milliFlow estimates human scene flow from sparse mmWave radar point clouds, providing motion representations without relying on conventional visible-light imagery.
     media_label: Research preview
     image: images/featured-milliflow.jpg
@@ -100,6 +117,8 @@ human-sensing:
 
 embodied-autonomy:
   - title: Progress-Aware Long-Horizon Manipulation
+    short_title: PALM
+    outcome: A robot arm sorts toy fruit into bowls and onto a plate. PALM estimates how far each step has progressed so the arm can decide what to do next.
     summary: PALM combines structured affordance reasoning with continuous subtask progress estimation to maintain coherent behavior across multi-step manipulation tasks.
     media_label: Real-robot demo
     poster: images/research/topics/palm-real-world-setup.jpg
@@ -112,6 +131,8 @@ embodied-autonomy:
     attribution: CVPR 2026
 
   - title: Agent-Planned LEGO Assembly with Sim-to-Real Skills
+    short_title: Brick assembly
+    outcome: An agent plans the order of the bricks. A real robot then picks up each piece and fits it into place using skills it learned in simulation.
     summary: This prototype explores long-horizon LEGO assembly through hierarchical planning and skill execution. Low-level manipulation skills are trained with reinforcement learning in a simulated LEGO environment and transferred to a real robot. A high-level agent plans the assembly sequence and invokes the appropriate skills at each step, providing a testbed for connecting task-level reasoning with physical assembly.
     media_label: Lab demonstration
     poster: images/research/topics/agentic-lego-assembly.jpg
@@ -120,6 +141,8 @@ embodied-autonomy:
     attribution: Ongoing lab prototype · Not linked to a publication
 
   - title: Sequential Block Stacking with a Single Arm
+    short_title: Block stacking
+    outcome: One arm picks up and stacks wooden blocks in sequence. We use the task to study how the robot tracks the growing stack and plans the next placement.
     summary: This lab demonstration follows a single robotic arm as it places blocks in sequence. The setup provides a focused testbed for perception, action sequencing, task-state tracking, and reliable execution as we develop longer and more adaptive manipulation behaviors.
     media_label: Lab demonstration
     poster: images/research/topics/single-arm-block-stacking.png
@@ -128,18 +151,27 @@ embodied-autonomy:
     attribution: Ongoing lab prototype · Not linked to a publication
 
 scalable-physical-ai:
-  - title: Seeking Physics in Diffusion Noise
-    summary: Seeking Physics uncovers physical-plausibility signals in intermediate diffusion features, then uses a lightweight verifier to select and guide denoising trajectories toward more physically consistent generated videos.
-    media_label: Physics-aware generation
-    poster: images/publications/seeking-physics.jpg
+  - title: "WorldForge: Learning Physics from Real-World Feedback"
+    short_title: WorldForge
+    outcome: We use real robot trials, including failed attempts, to refine the physical properties of a simulated scene. Here, a virtual arm moves fruit onto a plate.
+    summary: WorldForge is an agentic Real2Sim2Real framework that learns physical properties from real-world robot interactions and failures to continuously refine simulation. It enables the simulator and robot policy to co-evolve, with the aim of improving sim-to-real transfer.
+    media_label: Lab demonstration
     fit: contain
-    demo: media/research/demos/seeking-physics.m4v
-    preview: media/research/previews/seeking-physics-v1.mp4
-    project_url: https://thegreatestcj.github.io/Physics-in-Noise/
-    link_label: Explore Seeking Physics
-    attribution: 2026
+    demo: media/research/demos/scene-real-to-sim.mp4
+    attribution: Ongoing lab prototype · Not linked to a publication
+
+  - title: "TacFoundry: Touch-Aware Real-to-Sim Asset Generation from Video"
+    short_title: TacFoundry
+    outcome: TacFoundry reconstructs an object from video and replays the gripper’s motion in simulation. A sensor model predicts the touch signals during the grasp.
+    summary: TacFoundry turns ordinary videos into touchable, simulation-ready objects. It reconstructs 3D geometry, replays real gripper motions in a physics simulator, and generates simulated tactile observations using a learned sensor model.
+    media_label: Lab demonstration
+    fit: contain
+    demo: media/research/demos/tactile-real-to-sim.mp4
+    attribution: Ongoing lab prototype · Not linked to a publication
 
   - title: Camera-Conditioned Radar Data Generation
+    short_title: RadarGen
+    outcome: RadarGen turns images from several vehicle cameras into a radar point cloud. The overhead view shows where the model places the radar returns.
     summary: RadarGen synthesizes automotive radar point clouds from multi-view cameras while preserving geometry, motion, and occlusion structure, illustrating a data-generation pipeline grounded in real scenes.
     media_label: Generation demo
     fit: contain
@@ -149,16 +181,15 @@ scalable-physical-ai:
     link_label: Explore RadarGen
     attribution: ECCV 2026
 
-  - title: "TacFoundry: Touch-Aware Real-to-Sim Asset Generation from Video"
-    summary: TacFoundry turns ordinary videos into touchable, simulation-ready objects. It reconstructs 3D geometry, replays real gripper motions in a physics simulator, and generates simulated tactile observations using a learned sensor model.
-    media_label: Lab demonstration
+  - title: Seeking Physics in Diffusion Noise
+    short_title: Seeking Physics
+    outcome: We check for signs of realistic motion as a model generates video. The two clips compare how a tennis ball moves on water with and without physics guidance.
+    summary: Seeking Physics uncovers physical-plausibility signals in intermediate diffusion features, then uses a lightweight verifier to select and guide denoising trajectories toward more physically consistent generated videos.
+    media_label: Physics-aware generation
+    poster: images/publications/seeking-physics.jpg
     fit: contain
-    demo: media/research/demos/tactile-real-to-sim.mp4
-    attribution: Ongoing lab prototype · Not linked to a publication
-
-  - title: "WorldForge: Learning Physics from Real-World Feedback"
-    summary: WorldForge is an agentic Real2Sim2Real framework that learns physical properties from real-world robot interactions and failures to continuously refine simulation. It enables the simulator and robot policy to co-evolve, with the aim of improving sim-to-real transfer.
-    media_label: Lab demonstration
-    fit: contain
-    demo: media/research/demos/scene-real-to-sim.mp4
-    attribution: Ongoing lab prototype · Not linked to a publication
+    demo: media/research/demos/seeking-physics.m4v
+    preview: media/research/previews/seeking-physics-v1.mp4
+    project_url: https://thegreatestcj.github.io/Physics-in-Noise/
+    link_label: Explore Seeking Physics
+    attribution: 2026

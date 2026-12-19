@@ -18,6 +18,16 @@ Run `./scripts/build-home-demos.sh` with FFmpeg and libx264 to reproduce the exi
 
 The separate grid below News uses the publication figures configured in `data/research_media.yaml`. Its four slots correspond to the IDs in `data/research.yaml`.
 
+## Research page and direction pages
+
+The Research overview and direction pages read `data/research_topics.yaml` in file order. Put a new project first to feature it. Each direction has a horizontal selector that scrolls as projects are added. Arrow buttons, keyboard navigation and swiping across the preview switch the active project. Five or more entries automatically enable search within that direction by name, description, venue or year.
+
+Use `short_title` for the project selector and `outcome` for one or two sentences describing the work and what the demo shows. Both are optional. The overview falls back to `title` and a short excerpt from `summary`. The direction page shows the full summary. An image-only project can use `image` and `alt`. For multiple recordings, give each a short `label` so visitors can switch views. Each view opens its own full recording.
+
+The four links at the top of Research use `overview_title`, `cover` and `example` from `data/research.yaml`. Choose a representative still and check the crop on desktop and mobile when changing a cover. The compact navigation uses `compact_title`. Each section uses the official `display_title`, with `focus` on the overview and the original `paragraphs` on the direction page.
+
+The outdoor navigation preview uses `focus_camera` to keep its depth inset outside the preview frame. Omit this setting for ordinary videos. The full recording always retains its original framing.
+
 ## Public media policy
 
 - Use a traceable figure, photograph, or video from an actual PAIRS Lab project.

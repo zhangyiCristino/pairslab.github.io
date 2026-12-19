@@ -1,0 +1,110 @@
+{{ if not .single }}
+  <nav class="research-choices" id="research-directions" aria-label="Research directions">
+    <div class="section-shell">
+      {{ range .programs }}
+        <a href="#{{ .id }}" data-research-choice="{{ .id }}">
+          <span>{{ .number }}</span>
+          <span class="direction-name">{{ .overview_title }}</span>
+          <span class="direction-short">{{ .compact_title }}</span>
+        </a>
+      {{ end }}
+    </div>
+  </nav>
+{{ end }}
+
+<div class="programs section-shell">
+  {{ range .programs }}
+    {{ $program := . }}
+    {{ $media := index (where site.Data.research_media "id" .id) 0 }}
+    {{ $demos := partial "home-demos.html" (dict "direction" .id "image" $media.poster) }}
+    {{ $topics := index site.Data.research_topics .id }}
+    <article class="research-editorial-program" id="{{ .id }}" aria-labelledby="heading-{{ .id }}">
+      <header class="research-editorial-program-heading">
+        {{ if $.single }}
+          <h1 id="heading-{{ .id }}">{{ .display_title }}</h1>
+          {{ range .paragraphs }}<p class="program-focus">{{ . }}</p>{{ end }}
+        {{ else }}
+          <h2 id="heading-{{ .id }}"><span aria-hidden="true">{{ .number }}</span>{{ .display_title }}</h2>
+          <p class="program-focus">{{ .focus }} <a class="program-link" href="{{ printf "research/%s/" .slug | relURL }}" aria-label="More about {{ .display_title }}">Full overview <span aria-hidden="true">→</span></a></p>
+        {{ end }}
+      </header>
+
+      {{ with $topics }}
+        <div class="project-gallery">
+          <div class="project-directory">
+            {{ if gt (len .) 4 }}
+              <div class="project-tools">
+                <span role="status" aria-atomic="true"></span>
+                <input type="search" placeholder="Search projects" aria-label="Search projects in {{ $program.overview_title }}">
+              </div>
+            {{ end }}
+            <div class="project-switcher">
+              {{ if gt (len .) 1 }}
+                <button type="button" aria-label="Previous project" data-step="-1">←</button>
+              {{ end }}
+              <div class="project-index" role="group" aria-label="Projects in {{ $program.display_title }}">
+                {{ range $i, $topic := . }}
+                  {{ $first := .demo }}
+                  {{ with .demos }}{{ $first = (index . 0).src }}{{ end }}
+                  {{ $image := .image | default .poster | default $media.poster }}
+                  {{ with where $demos "original" $first }}{{ $image = (index . 0).image }}{{ end }}
+                  <button type="button" data-project="{{ .title | anchorize }}" aria-pressed="{{ if $i }}false{{ else }}true{{ end }}" aria-controls="project-{{ $program.id }}-{{ $i }}">
+                    <span class="project-thumb{{ if .focus_camera }} outdoor-camera{{ end }}">
+                      <img src="{{ partial "image-url.html" (dict "src" $image "width" 208) }}" alt="" loading="lazy">
+                    </span>
+                    <span class="project-credit">
+                      <strong title="{{ .title }}">{{ .short_title | default .title }}</strong>
+                      {{ with .attribution }}<span>{{ if hasPrefix . "Ongoing lab prototype" }}Lab prototype{{ else }}{{ . }}{{ end }}</span>{{ end }}
+                    </span>
+                  </button>
+                {{ end }}
+              </div>
+              {{ if gt (len .) 1 }}
+                <button type="button" aria-label="Next project" data-step="1">→</button>
+              {{ end }}
+            </div>
+          </div>
+          {{ if gt (len .) 4 }}
+            <div class="project-empty" hidden>
+              <span>No matching projects</span>
+              <button type="button">Clear search</button>
+            </div>
+          {{ end }}
+          {{ range $i, $topic := . }}
+            {{ $sources := slice .demo }}
+            {{ with .demos }}{{ $sources = apply . "index" "." "src" }}{{ end }}
+            {{ partial "research-topic-card.html" (dict "topic" . "id" (printf "project-%s-%d" $program.id $i) "clips" (where $demos "original" "in" $sources) "fallback" $media.poster "single" $.single "deferPoster" (gt $i 0)) }}
+          {{ end }}
+        </div>
+      {{ end }}
+
+      {{ with .outputs }}
+        <details class="program-papers">
+          <summary>Related publications <span>{{ len . }}</span></summary>
+          <ul>
+            {{ range . }}
+              {{ $output := . }}
+              {{ range first 1 (where site.Data.publications "key" .key) }}
+                <li><a href="{{ .project | default .paper }}" target="_blank" rel="noreferrer">{{ $output.label }} <span aria-hidden="true">↗</span></a></li>
+              {{ end }}
+            {{ end }}
+          </ul>
+        </details>
+      {{ end }}
+    </article>
+  {{ end }}
+</div>
+<div class="research-end section-shell">
+  <a href="{{ "publications/" | relURL }}">Browse all publications <span aria-hidden="true">→</span></a>
+  <a href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+
+<dialog class="research-player" aria-labelledby="research-player-title">
+  <div>
+    <h2 id="research-player-title"></h2>
+    <form method="dialog"><button type="submit" autofocus aria-label="Close player">×</button></form>
+  </div>
+  <video controls muted playsinline preload="none"></video>
+</dialog>
+{{ $script := resources.Get "js/research.js" | minify | fingerprint }}
+<script src="{{ $script.RelPermalink }}" defer></script>
