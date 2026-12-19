@@ -1,107 +1,21 @@
 {{ define "main" }}
-  {{ $programs := site.Data.research }}
-  {{ $publications := site.Data.publications }}
-
-  <header class="research-overview-hero">
-    <div class="research-overview-shell reveal">
-      <p class="section-kicker">PAIRS Lab</p>
-      <h1>Research</h1>
-    </div>
+  <header class="research-intro section-shell">
+    <h1>Research</h1>
+    <p>We study how Physical AI helps robots perceive, act and learn.</p>
   </header>
-
-  <section class="physical-ai-intro" aria-labelledby="physical-ai-heading">
-    <div class="research-overview-shell physical-ai-intro-grid">
-      <div class="reveal">
-        <p class="section-kicker">Our focus on</p>
-        <h2 id="physical-ai-heading">Physical AI</h2>
-      </div>
-      <div class="physical-ai-intro-copy reveal">
-        <p>
-          Physical AI refers to AI embedded in physical systems that perceive, reason, and act
-          in the real world through a continuous loop of sensing, decision-making, action, and feedback.
-        </p>
-        <p>
-          PAIRS Lab develops trustworthy and scalable Physical AI that operates safely and robustly,
-          protects people, uses data and resources efficiently, and continually adapts to broader tasks.
-          We address barriers to long-horizon, widespread deployment toward a human–machine ecosystem
-          in which people and intelligent physical systems coexist, collaborate, and co-evolve.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <nav class="research-choices" id="research-directions" aria-label="Research directions">
-    <div class="research-editorial-shell">
-      <p class="section-kicker">Research</p>
-      <button class="research-demo-toggle" type="button" hidden>Pause previews</button>
-      <div class="research-choice-grid">
-      {{ range $programs }}
-        <a class="research-choice" href="#{{ .id }}" data-research-choice="{{ .id }}" aria-controls="{{ .id }}">
-          {{ range first 1 (index site.Data.research_topics .id) }}
-            <video class="research-choice-video" muted loop playsinline preload="none" poster="{{ partial "image-url.html" (dict "src" .poster "width" 800) }}" aria-hidden="true">
-              <source data-src="{{ (.preview | default .demo) | relURL }}" type="video/mp4">
-            </video>
-          {{ end }}
-          <span class="research-choice-number">{{ .number }}</span>
-          <span class="research-choice-title">{{ .display_title }}</span>
-          <span class="research-choice-arrow" aria-hidden="true">↘</span>
-        </a>
-      {{ end }}
-      </div>
-    </div>
+  <nav class="research-map section-shell" aria-label="Explore research directions">
+    {{ range site.Data.research }}
+      <a href="#{{ .id }}">
+        <span class="research-cover">
+          <img src="{{ partial "image-url.html" (dict "src" .cover "width" 904) }}" alt="">
+        </span>
+        <span class="research-map-title">
+          {{ .overview_title }}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
+        </span>
+        <span class="research-example">{{ .example }}</span>
+      </a>
+    {{ end }}
   </nav>
-
-  <div class="research-editorial-list">
-    <div class="research-editorial-shell">
-      {{ range $programs }}
-        {{ $program := . }}
-        {{ $topics := index site.Data.research_topics .id }}
-        <article class="research-editorial-program" id="{{ .id }}">
-          <a class="research-back-to-grid" href="#research-directions">↑ Research directions</a>
-          <header class="research-editorial-program-heading reveal">
-            <p><span>{{ .number }}</span>{{ .label }}</p>
-            <h2>{{ .display_title }}</h2>
-          </header>
-
-          <div class="research-editorial-copy{{ if eq (len .paragraphs) 1 }} is-single{{ end }} reveal">
-            {{ range .paragraphs }}
-              <p>{{ . }}</p>
-            {{ end }}
-          </div>
-
-          {{ with $topics }}
-            <div class="research-work-heading reveal">
-              <p>Selected research and lab demonstrations</p>
-              <span>Published work and ongoing prototypes are identified separately, with original sources linked when available.</span>
-            </div>
-            <div class="research-topic-grid{{ if eq (len .) 1 }} is-single{{ else if eq (len .) 3 }} is-triple{{ end }}">
-              {{ range . }}
-                {{ partial "research-topic-card.html" . }}
-              {{ end }}
-            </div>
-          {{ end }}
-
-          <p class="research-editorial-outputs reveal">
-            <strong>Related outputs:</strong>
-            {{ range .outputs }}
-              {{ $output := . }}
-              {{ range first 1 (where $publications "key" .key) }}
-                {{ $destination := .project | default .paper }}
-                <a href="{{ $destination }}" target="_blank" rel="noreferrer">[{{ $output.label }}]</a>
-              {{ end }}
-            {{ end }}
-          </p>
-        </article>
-      {{ end }}
-    </div>
-  </div>
-
-  <section class="research-editorial-footer">
-    <div class="research-editorial-shell reveal">
-      <p>For full abstracts, authors, figures, and project resources, visit the publication archive.</p>
-      <a class="button button-primary" href="{{ "publications/" | relURL }}">Browse all publications</a>
-    </div>
-  </section>
-  {{ $researchScript := resources.Get "js/research.js" | minify | fingerprint }}
-  <script src="{{ $researchScript.RelPermalink }}" defer></script>
+  {{ partial "research-programs.html" (dict "programs" site.Data.research) }}
 {{ end }}
