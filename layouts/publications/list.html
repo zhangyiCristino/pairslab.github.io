@@ -53,7 +53,7 @@
       </div>
 
       <div class="pub-browser-meta">
-        <p><span data-pub-count>{{ len $publications }}</span> results</p>
+        <p role="status"><span data-pub-count>{{ len $publications }}</span> results</p>
         <button type="button" data-pub-reset>Reset filters</button>
       </div>
 
@@ -67,27 +67,7 @@
             </div>
             <div>
               {{ range $yearPublications }}
-                <article class="publication-item{{ if .featured }} is-featured{{ end }}"
-                  data-publication
-                  data-year="{{ .year }}"
-                  data-kind="{{ .kind }}"
-                  data-topic="{{ .topic }}"
-                  data-search="{{ lower (printf "%s %s %s" .title .authors .venue) }}">
-                  {{ $thumbnail := printf "images/publications/%s.jpg" .key }}
-                  <a class="publication-thumb" href="{{ .project | default .paper }}" target="_blank" rel="noreferrer" tabindex="-1" aria-hidden="true">
-                    <img src="{{ partial "image-url.html" (dict "src" $thumbnail "width" 800 "quality" 85) }}" alt="" loading="lazy" decoding="async">
-                  </a>
-                  <div class="publication-body">
-                    <div class="pub-overline">
-                      <span>{{ .venue }}</span>
-                      <span>{{ .topic }}</span>
-                    </div>
-                    <h3>{{ .title }}</h3>
-                    <p>{{ .authors }}</p>
-                    {{ with .note }}<span class="pub-note">{{ . }}</span>{{ end }}
-                    {{ partial "publication-links.html" . }}
-                  </div>
-                </article>
+                {{ partial "publication-card.html" . }}
               {{ end }}
             </div>
           </section>

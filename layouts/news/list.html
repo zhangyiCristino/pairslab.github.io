@@ -19,52 +19,55 @@
     </div>
   </section>
 
-  <section class="news-archive" aria-label="News archive">
-    <div class="section-shell" data-news-archive>
-      <div class="news-archive-controls">
-        <label>
-          <span>Year</span>
-          <select data-news-year>
-            <option value="">All years</option>
-            {{ range $years }}<option value="{{ . }}">{{ . }}</option>{{ end }}
-          </select>
-        </label>
-        <label>
-          <span>Category</span>
-          <select data-news-category>
-            <option value="">All categories</option>
-            {{ range $categories }}<option value="{{ . }}">{{ . }}</option>{{ end }}
-          </select>
-        </label>
+  {{ with first 3 (where $news "Params.image" "!=" nil) }}
+    <section class="news-spotlight section-shell" data-news-spotlight aria-labelledby="spotlight-heading">
+      <div class="spotlight-media">
+        {{ range $i, $story := . }}
+          <a href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true"{{ if $i }} hidden{{ end }}>
+            <img src="{{ partial "news-image-url.html" . }}" alt=""{{ if eq .Params.image_fit "contain" }} class="is-contained"{{ end }}>
+            <span>{{ .Params.summary | default .Description }}</span>
+          </a>
+        {{ end }}
       </div>
+      <div class="spotlight-headlines">
+        <h2 class="section-kicker" id="spotlight-heading">In the spotlight</h2>
+        {{ range $i, $story := . }}
+          <a href="{{ .RelPermalink }}"{{ if not $i }} class="is-current"{{ end }}>{{ .Title }}</a>
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
 
-      <div class="news-archive-meta">
-        <p><span data-news-count>{{ len $news }}</span> updates</p>
-        <button type="button" data-news-reset>Reset filters</button>
+  <section class="news-archive" aria-labelledby="archive-heading">
+    <div class="section-shell" data-news-archive>
+      <div class="section-heading"><h2 id="archive-heading">All news</h2></div>
+      <div class="news-archive-filters">
+        <div class="news-archive-controls">
+          <label>
+            <span>Year</span>
+            <select data-news-year>
+              <option value="">All years</option>
+              {{ range $years }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+            </select>
+          </label>
+          <label>
+            <span>Category</span>
+            <select data-news-category>
+              <option value="">All categories</option>
+              {{ range $categories }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+            </select>
+          </label>
+        </div>
+
+        <div class="news-archive-meta">
+          <p role="status"><span data-news-count>{{ len $news }}</span> updates</p>
+          <button type="button" data-news-reset>Reset filters</button>
+        </div>
       </div>
 
       <div class="news-list news-archive-list">
         {{ range $news }}
-          {{ $newsPage := . }}
-          {{ $newsImage := partial "news-image-url.html" . }}
-          <a class="news-row{{ if $newsImage }} has-image{{ end }} reveal"
-            href="{{ .RelPermalink }}"
-            data-news-item
-            data-year="{{ .Date.Format "2006" }}"
-            data-category="{{ .Params.category }}">
-            {{ with $newsImage }}
-              <span class="news-row-media{{ if eq $newsPage.Params.image_fit "contain" }} is-contained{{ end }}">
-                <img src="{{ . }}" alt="{{ $newsPage.Title }}" loading="lazy" decoding="async">
-              </span>
-            {{ end }}
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02 · 2006" }}</time>
-            <span class="news-label">{{ .Params.category }}</span>
-            <div class="news-row-copy">
-              <h2>{{ .Title }}</h2>
-              <p>{{ .Params.summary | default .Description | default (.Summary | plainify) }}</p>
-            </div>
-            <span class="news-arrow" aria-hidden="true">→</span>
-          </a>
+          {{ partial "news-row.html" . }}
         {{ end }}
       </div>
 

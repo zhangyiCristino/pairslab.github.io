@@ -32,7 +32,10 @@ Open `http://localhost:1313/`.
 - Homepage: `layouts/index.html`
 - Shared header and footer: `layouts/partials/`
 - Approved PAIRS Lab web brand assets: `static/brand/`
-- Site styling: `static/css/site.css`
+- Site styling lives in `static/css/site.css` with the shared blue and white layout in `assets/css/editorial.css`
+- The homepage uses `data/home_hero.yaml` for the lab introduction and `data/research.yaml` for the direction covers. Demo selections come from `data/research_topics.yaml`.
+- Hugo builds the search index from the main menu, research projects, directory, news and publications in `layouts/partials/site-search.html`.
+- The **Mascots** switch in the utility bar or mobile menu shows the floating companions. The browser remembers this preference.
 - Images and video: `static/images/` and `static/media/`
 
 Only confirmed lab members and verified research information should be added.

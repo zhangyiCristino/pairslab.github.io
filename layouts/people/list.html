@@ -16,10 +16,10 @@
       </header>
 
       <div class="people-type-switch" role="tablist" aria-label="Choose directory type">
-        <button class="is-active" type="button" role="tab" aria-selected="true" aria-controls="people-directory-people" data-people-view="people">
+        <button id="people-tab-people" class="is-active" type="button" role="tab" aria-selected="true" aria-controls="people-directory-people" data-people-view="people">
           <span>People</span>
         </button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="people-directory-machines" data-people-view="machines">
+        <button id="people-tab-machines" type="button" role="tab" aria-selected="false" aria-controls="people-directory-machines" data-people-view="machines">
           <span>Robots &amp; Infrastructure</span>
         </button>
         <button id="people-tab-mascots" type="button" role="tab" aria-selected="false" aria-controls="people-directory-mascots" data-people-view="mascots">
@@ -27,11 +27,7 @@
         </button>
       </div>
 
-      <section class="people-original-panel" id="people-directory-people" role="tabpanel" data-people-view-panel="people">
-        <div class="people-original-panel-heading">
-          <p class="section-kicker">01 / THE TEAM</p>
-          <h2>People</h2>
-        </div>
+      <section class="people-original-panel" id="people-directory-people" role="tabpanel" aria-labelledby="people-tab-people" data-people-view-panel="people">
         {{ partial "people-carousel.html" (dict
           "pi" site.Data.people
           "pages" $peopleMembers.ByWeight
@@ -40,11 +36,7 @@
         ) }}
       </section>
 
-      <section class="people-original-panel people-original-machines" id="people-directory-machines" role="tabpanel" data-people-view-panel="machines" hidden>
-        <div class="people-original-panel-heading">
-          <p class="section-kicker">02 / THE PLATFORMS</p>
-          <h2>Robots &amp; Research Infrastructure</h2>
-        </div>
+      <section class="people-original-panel people-original-machines" id="people-directory-machines" role="tabpanel" aria-labelledby="people-tab-machines" data-people-view-panel="machines" hidden>
         {{ partial "people-carousel.html" (dict
           "pages" $machines
           "label" "PAIRS Lab robots and research infrastructure"
@@ -52,10 +44,6 @@
       </section>
 
       <section class="people-original-panel" id="people-directory-mascots" role="tabpanel" aria-labelledby="people-tab-mascots" data-people-view-panel="mascots" hidden>
-        <div class="people-original-panel-heading">
-          <p class="section-kicker">03 / LAB MASCOTS</p>
-          <h2>Lab Mascots</h2>
-        </div>
         {{ partial "people-carousel.html" (dict
           "mascots" site.Data.mascots
           "label" "PAIRS Lab mascots"

@@ -27,17 +27,83 @@
       setNavState(navToggle.getAttribute("aria-expanded") !== "true");
     });
 
-    nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => setNavState(false));
+    header.querySelectorAll("a, [data-mascot-switch]").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (nav.classList.contains("is-open")) setNavState(false);
+      });
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setNavState(false);
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setNavState(false);
+        navToggle.focus();
+      }
     });
 
     window.addEventListener("resize", () => {
       if (window.innerWidth > 920) setNavState(false);
     });
+  }
+
+  const searchDialog = document.querySelector(".site-search");
+  if (searchDialog) {
+    const query = searchDialog.querySelector("input");
+    const results = searchDialog.querySelector(".site-results");
+    const status = searchDialog.querySelector("[role=status]");
+    let items;
+    const renderResults = () => {
+      if (!items) return;
+      const term = query.value.trim().toLowerCase();
+      const matches = items.filter(item => term
+        ? [item.title, item.group, item.alias, item.keywords].join(" ").toLowerCase().includes(term)
+        : item.group === "Directory");
+      if (term) {
+        const rank = item => {
+          const title = item.title.toLowerCase();
+          if (title === term || item.alias?.toLowerCase() === term) return 0;
+          if (title.startsWith(term)) return 1;
+          return title.includes(term) ? 2 : 3;
+        };
+        matches.sort((a, b) => rank(a) - rank(b));
+      }
+      status.textContent = term ? (matches.length ? "Search results (" + matches.length + ")" : "No matches. Try another name or title.") : "Quick links";
+      results.replaceChildren(...matches.map(item => {
+        const link = document.createElement("a");
+        link.href = item.url;
+        link.textContent = item.alias && !item.title.includes(item.alias) ? item.alias + " · " + item.title : item.title;
+        const group = document.createElement("small");
+        group.textContent = item.group;
+        link.append(group);
+        return link;
+      }));
+      results.scrollTop = 0;
+    };
+    document.querySelector(".open-search").addEventListener("click", async () => {
+      if (nav.classList.contains("is-open")) navToggle.click();
+      searchDialog.showModal();
+      query.select();
+      if (!items) {
+        status.textContent = "Loading…";
+        try {
+          const response = await fetch(searchDialog.dataset.index);
+          if (!response.ok) throw new Error();
+          items = await response.json();
+        } catch {
+          status.textContent = "Search unavailable. Close and reopen to retry.";
+          return;
+        }
+      }
+      renderResults();
+    });
+    query.addEventListener("input", renderResults);
+    query.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !event.isComposing) {
+        event.preventDefault();
+        searchDialog.close();
+      }
+      if (event.key === "Enter" && !event.isComposing) results.querySelector("a")?.click();
+    });
+    results.addEventListener("click", () => searchDialog.close());
   }
 
   const heroSlider = document.querySelector("[data-hero-slider]");
@@ -55,42 +121,35 @@
     let inView = true;
     let timer;
 
-    // Draw without replacement for each direction. The first thumbnail previews
-    // the first draw without loading any of the videos or full-size posters.
-    const pickDemo = slides.map((slide, index) => {
+    // Rotate each direction's demos without replacement.
+    const pickDemo = slides.map((slide) => {
       const demos = [...slide.querySelectorAll("template[data-demo]")];
       if (!demos.length) return null;
       const video = slide.querySelector("[data-hero-video]");
-      const choice = choices[index];
       let remaining = [];
       let last;
-      const draw = () => {
+      return () => {
         if (!remaining.length) remaining = [...demos];
         const pool = remaining.length > 1 ? remaining.filter(demo => demo !== last) : remaining;
-        last = pool[Math.floor(Math.random() * pool.length)];
-        remaining.splice(remaining.indexOf(last), 1);
-        choice.querySelector("img").src = last.dataset.thumb;
-        choice.classList.toggle("is-pair", last.content.childElementCount > 1);
-        return last;
-      };
-      let first = draw();
-      return () => {
-        const demo = first || draw();
-        first = null;
+        const demo = pool[Math.floor(Math.random() * pool.length)];
+        remaining.splice(remaining.indexOf(demo), 1);
+        last = demo;
         video.pause();
         delete video.dataset.failed;
         delete video.dataset.loaded;
         delete video.dataset.previewEnded;
         video.dataset.src = demo.dataset.preview;
         video.toggleAttribute("data-untrimmed", demo.hasAttribute("data-untrimmed"));
+        video.toggleAttribute("data-split", demo.hasAttribute("data-split"));
         video.poster = demo.dataset.poster;
         video.setAttribute("aria-label", demo.dataset.label);
         if (video.hasAttribute("src")) {
           video.removeAttribute("src");
           video.load();
         }
-        slide.querySelector("figcaption").replaceChildren(demo.content.cloneNode(true));
-        slide.querySelector("[data-full-demo]").dataset.fullDemo = demo.dataset.demo;
+        const watch = slide.querySelector("[data-full-demo]");
+        watch.dataset.fullDemo = demo.dataset.demo;
+        watch.dataset.caption = demo.dataset.caption;
       };
     });
 
@@ -98,7 +157,7 @@
     const schedule = () => {
       clearTimeout(timer);
       const slide = slides[currentIndex];
-      if (paused || !inView || document.hidden || dialog.open || slide.querySelector(":focus-visible")) return;
+      if (paused || !inView || document.hidden || dialog.open || searchDialog?.open || slide.querySelector(":focus-visible")) return;
       const video = slide.querySelector("video");
       const finished = video?.ended || video?.dataset.previewEnded;
       if (video && !finished && !video.dataset.failed) return;
@@ -106,7 +165,7 @@
     };
 
     const updatePlayback = () => {
-      heroSlider.dataset.previewsPaused = String(paused || dialog.open || !inView);
+      heroSlider.dataset.previewsPaused = String(paused || dialog.open || searchDialog?.open || !inView);
       toggle.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
       document.dispatchEvent(new Event("pairs:mediachange"));
       schedule();
@@ -122,7 +181,7 @@
         choices[i].setAttribute("aria-pressed", String(active));
       });
       pickDemo[currentIndex]?.();
-      choices[currentIndex].style.removeProperty("--played");
+      stage.style.setProperty("--pan", (-10 * currentIndex / (slides.length - 1)) + "%");
       updatePlayback();
     };
 
@@ -147,20 +206,31 @@
       }
     });
 
-    // Keep vertical page scrolling, pinch zoom and ordinary taps on the video.
-    let touchStart;
-    stage.addEventListener("touchstart", (event) => {
-      touchStart = event.touches.length === 1 ? event.touches[0] : null;
-    }, { passive: true });
-    stage.addEventListener("touchcancel", () => { touchStart = null; });
-    stage.addEventListener("touchend", (event) => {
-      if (!touchStart) return;
-      const dx = event.changedTouches[0].clientX - touchStart.clientX;
-      const dy = event.changedTouches[0].clientY - touchStart.clientY;
-      touchStart = null;
-      if (Math.abs(dx) < Math.max(44, Math.abs(dy) * 1.5)) return;
-      event.preventDefault();
-      step(dx < 0 ? 1 : -1);
+    // Pan over the campus with a mouse or a finger. CSS leaves vertical scrolling to the browser.
+    let drag;
+    stage.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || event.target.closest("button, a")) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      stage.setPointerCapture(drag.id);
+      stage.classList.add("is-dragging");
+      clearTimeout(timer);
+    });
+    stage.addEventListener("pointermove", (event) => {
+      if (drag?.id !== event.pointerId || reducedMotion.matches) return;
+      stage.style.setProperty("--drag", Math.max(-36, Math.min(36, (event.clientX - drag.x) * .28)) + "px");
+    });
+    stage.addEventListener("pointerup", (event) => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dx) >= Math.max(44, Math.abs(dy) * 1.5)) step(dx < 0 ? 1 : -1);
+    });
+    stage.addEventListener("lostpointercapture", (event) => {
+      if (drag?.id !== event.pointerId) return;
+      drag = null;
+      stage.classList.remove("is-dragging");
+      stage.style.removeProperty("--drag");
+      schedule();
     });
     toggle.addEventListener("click", () => {
       paused = !paused;
@@ -170,7 +240,6 @@
       video.addEventListener("timeupdate", () => {
         if (slides[currentIndex].contains(video) && video.duration) {
           const duration = video.hasAttribute("data-untrimmed") ? Math.min(12, video.duration) : video.duration;
-          choices[currentIndex].style.setProperty("--played", Math.min(100, 100 * video.currentTime / duration) + "%");
           if (video.currentTime >= duration && duration < video.duration && !video.dataset.previewEnded) {
             video.dataset.previewEnded = "true";
             video.pause();
@@ -196,7 +265,7 @@
 
     heroSlider.querySelectorAll("[data-full-demo]").forEach((button) => {
       button.addEventListener("click", () => {
-        dialog.querySelector("h2").textContent = slides[currentIndex].getAttribute("aria-label");
+        dialog.querySelector("h2").textContent = [slides[currentIndex].getAttribute("aria-label"), button.dataset.caption].filter(Boolean).join(" · ");
         player.src = button.dataset.fullDemo;
         dialog.showModal();
         updatePlayback();
@@ -210,6 +279,8 @@
     });
     heroSlider.addEventListener("focusin", schedule);
     heroSlider.addEventListener("focusout", () => queueMicrotask(schedule));
+    searchDialog?.addEventListener("toggle", updatePlayback);
+    searchDialog?.addEventListener("close", updatePlayback);
     document.addEventListener("visibilitychange", schedule);
     const followPreference = () => {
       paused = prefersStill();
@@ -220,7 +291,6 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
         inView = entry.intersectionRatio >= .2;
-        body.classList.toggle("hero-in-view", entry.isIntersecting);
         updatePlayback();
       }, { threshold: [0, .2] }).observe(heroSlider);
     }
@@ -591,7 +661,9 @@
       });
 
       yearGroups.forEach((group) => {
-        group.hidden = !group.querySelector("[data-publication]:not([hidden])");
+        const total = group.querySelectorAll("[data-publication]:not([hidden])").length;
+        group.hidden = !total;
+        group.querySelector(".pub-year-heading span").textContent = total + (total === 1 ? " output" : " outputs");
       });
 
       if (count) count.textContent = String(visible);
@@ -618,6 +690,22 @@
     }
 
     applyPublicationFilters();
+  }
+
+  const spotlight = document.querySelector("[data-news-spotlight]");
+  if (spotlight) {
+    const images = spotlight.querySelectorAll(".spotlight-media a");
+    const headlines = spotlight.querySelectorAll(".spotlight-headlines a");
+    headlines.forEach((link, index) => {
+      const preview = () => {
+        headlines.forEach((headline, i) => {
+          headline.classList.toggle("is-current", index === i);
+          images[i].hidden = index !== i;
+        });
+      };
+      link.addEventListener("focus", preview);
+      link.addEventListener("pointerenter", preview);
+    });
   }
 
   const newsArchive = document.querySelector("[data-news-archive]");

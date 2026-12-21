@@ -5,8 +5,9 @@
 
 {{ if .search }}
   <div class="people-member-search" data-member-search hidden>
-    <label for="member-search">Find a member</label>
-    <input id="member-search" type="search" role="combobox" autocomplete="off" spellcheck="false" placeholder="Search by name…" aria-autocomplete="list" aria-expanded="false" aria-controls="member-search-results" data-member-search-input>
+    <label class="sr-only" for="member-search">Find a member</label>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+    <input id="member-search" type="search" role="combobox" autocomplete="off" spellcheck="false" placeholder="Find a member by name…" aria-autocomplete="list" aria-expanded="false" aria-controls="member-search-results" data-member-search-input>
     <div class="people-member-search-popup" data-member-search-popup hidden>
       <div id="member-search-results" role="listbox" aria-label="Members" data-member-search-results></div>
       <p class="people-member-search-empty" role="status" data-member-search-empty hidden>No matching members. Try another name.</p>

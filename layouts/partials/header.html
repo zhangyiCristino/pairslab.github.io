@@ -1,4 +1,15 @@
 <header class="site-header" data-header>
+  <div class="utility-bar">
+    <div class="section-shell">
+      <button class="mascot-switch" type="button" data-mascot-switch aria-pressed="false" aria-label="Floating mascots" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 9v1m8-1v1M8 14q4 5 8 0"/></svg>
+        Mascots
+      </button>
+      <a href="{{ "join/" | relURL }}">For applicants</a>
+      <a href="https://github.com/pairslab">GitHub ↗</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
   <div class="header-shell">
     <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="PAIRS Lab home">
       <picture class="brand-logo">
@@ -15,14 +26,19 @@
     <nav class="site-nav" id="site-navigation" aria-label="Primary navigation" data-nav>
       {{ $current := .RelPermalink }}
       {{ range site.Menus.main }}
+        {{ if eq .URL "/" }}{{ continue }}{{ end }}
         {{ $target := .URL | relURL }}
-        <a href="{{ $target }}" class="{{ if or (and $.IsHome (eq .URL "/")) (and (ne .URL "/") (hasPrefix $current $target)) }}is-active{{ end }}">
+        <a href="{{ $target }}"{{ if hasPrefix $current $target }} class="is-active" aria-current="{{ if eq $current $target }}page{{ else }}true{{ end }}"{{ end }}>
           {{ .Name }}
         </a>
       {{ end }}
-      <a class="institution-logo" href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noreferrer" aria-label="The Hong Kong University of Science and Technology (Guangzhou)">
-        <img src="{{ partial "image-url.html" (dict "src" "images/hkustgz-logo-color.png" "width" 480) }}" alt="The Hong Kong University of Science and Technology (Guangzhou)">
-      </a>
     </nav>
+    <button class="open-search" type="button" aria-label="Search PAIRS Lab" aria-haspopup="dialog">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+    </button>
+    <a class="institution-logo" href="https://www.hkust-gz.edu.cn/" aria-label="HKUST Guangzhou">
+      <img src="{{ partial "image-url.html" (dict "src" "images/hkustgz-logo-color.png" "width" 480) }}" alt="HKUST(GZ)">
+    </a>
   </div>
 </header>
+{{ partialCached "site-search.html" . }}

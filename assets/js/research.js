@@ -187,11 +187,4 @@
   motion.addEventListener('change', syncPreference);
   navigator.connection?.addEventListener('change', syncPreference);
   syncMedia();
-
-  // Keep the lab companions accessible once the reader has reached the footer.
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      document.body.classList.toggle('research-at-footer', entry.intersectionRatio >= .5);
-    }, {threshold: .5}).observe(document.querySelector('.site-footer'));
-  }
 })();

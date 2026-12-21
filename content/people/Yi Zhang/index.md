@@ -11,7 +11,7 @@ period: 2026-present
 image: portrait.jpg
 links:
   - label: Email
-    url: yzhang996@connect.hkust-gz.edu.cn
+    url: mailto:yzhang996@connect.hkust-gz.edu.cn
   - label: Google Scholar
     url: https://scholar.google.com/citations?user=YPHhw8gAAAAJ&hl=en
   - label: ORCID

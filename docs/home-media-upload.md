@@ -8,7 +8,7 @@ Add videos to the appropriate Research card in `data/research_topics.yaml`. The 
 2. Under the matching direction, set the card's `demo` to a path like `media/research/demos/new-recording.mp4`. For multiple recordings use a `demos` list with one `src` per entry. Each entry can have its own `poster`, `preview` and short `label`.
 3. Rebuild the site. The carousel skips image-only cards and duplicate sources within a direction. It shows the direction's image when no videos are available.
 
-The player uses an optional `preview` or plays up to 12 seconds of the original. The thumbnail uses the clip's poster, the card poster or the direction image, in that order. **Full demo** always opens the original. The `data/home_hero.yaml` file controls introductory text and mobile labels. Direction names come from `data/research.yaml`.
+The background player uses an optional `preview` or plays up to 12 seconds of the original. While the video loads, it displays the clip's poster, the card poster or the direction image, in that order. **Full demo** always opens the original. The selector uses compact labels from `data/home_hero.yaml` and full direction names from `data/research.yaml` for tooltips and screen readers.
 
 For an optional custom edit of `new-recording.mp4`, provide both `static/media/home/new-recording.mp4` and `static/images/hero/new-recording.jpg`. The homepage prefers that pair. You can add an accessible description and one or two panel captions to `data/home_demos.yaml` keyed by `new-recording`. If you replace the original, regenerate or remove the matching pair.
 

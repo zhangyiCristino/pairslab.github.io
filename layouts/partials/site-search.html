@@ -1,0 +1,34 @@
+{{ $items := slice }}
+{{ range site.Menus.main }}
+  {{ $items = $items | append (dict "title" .Name "group" "Directory" "url" (.URL | relURL)) }}
+{{ end }}
+{{ range $direction := site.Data.research }}
+  {{ $items = $items | append (dict "title" .display_title "group" "Research" "url" (printf "research/#%s" .id | relURL)) }}
+  {{ range index site.Data.research_topics .id }}
+    {{ $url := printf "research/%s/?project=%s" $direction.slug (.title | anchorize) | relURL }}
+    {{ $items = $items | append (dict "title" .title "alias" .short_title "group" "Project" "url" $url) }}
+  {{ end }}
+{{ end }}
+{{ $items = $items | append (dict "title" "Robots & Infrastructure" "group" "Member" "url" ("people/#machines" | relURL)) }}
+{{ $items = $items | append (dict "title" "Lab Mascots" "group" "Member" "url" ("people/#mascots" | relURL)) }}
+{{ range where site.RegularPages "Section" "in" (slice "people" "news") }}
+  {{ $group := cond (eq .Section "news") "News" (.Params.role | default "Member") }}
+  {{ $items = $items | append (dict "title" .Title "group" $group "url" .RelPermalink) }}
+{{ end }}
+{{ range $paper := site.Data.publications }}
+  {{ with .project | default .paper }}
+    {{ if or (hasPrefix . "https://") (hasPrefix . "http://") }}
+      {{ $items = $items | append (dict "title" $paper.title "keywords" $paper.authors "group" "Publication" "url" .) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $index := resources.FromString "search-index.json" ($items | jsonify) | fingerprint }}
+<dialog class="site-search" aria-labelledby="search-label" data-index="{{ $index.RelPermalink }}">
+  <form method="dialog">
+    <label id="search-label" for="site-query">Search PAIRS Lab</label>
+    <button aria-label="Close search">×</button>
+  </form>
+  <input id="site-query" type="search" placeholder="Search people, research, news and papers" autocomplete="off" autofocus>
+  <p role="status"></p>
+  <div class="site-results"></div>
+</dialog>
