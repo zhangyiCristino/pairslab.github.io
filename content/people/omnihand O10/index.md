@@ -26,4 +26,4 @@ projects_note: Projects will be added soon.
 
 ---
 
-OmniHand O10 is our dexterous apprentice: patient with repeated grasping experiments and always ready for one more manipulation trial. It helps us explore dexterous manipulation, multi-finger coordination, force-position hybrid control, and reliable interaction with everyday objects.
+The AgiBot OmniHand O10 is a robotic hand for studying dexterous manipulation. We investigate how coordinating finger positions and contact forces helps the hand maintain a stable grasp while handling everyday objects.

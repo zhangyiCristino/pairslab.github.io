@@ -4,7 +4,7 @@
     {{ $slide := . }}
     {{ with .direction }}
       {{ $direction := index (where site.Data.research "id" .) 0 }}
-      {{ $slide = merge $slide (dict "title" $direction.display_title "name" $direction.nav_title "image" $direction.cover) }}
+      {{ $slide = merge $slide (dict "title" $direction.display_title "name" ($slide.name | default $direction.nav_title) "image" $direction.cover) }}
     {{ end }}
     {{ $slides = $slides | append $slide }}
   {{ end }}
@@ -17,33 +17,48 @@
         <div class="hero-slide{{ if $slide.direction }} hero-research{{ end }}{{ if not $index }} is-active{{ end }}" data-hero-slide role="group" aria-roledescription="slide" aria-label="{{ .name }}"{{ if $index }} inert aria-hidden="true"{{ end }}>
           {{ if $slide.direction }}
             {{ $demos := partial "home-demos.html" $slide }}
-            {{ if $demos }}
-              {{ range $demos }}
-                <template data-demo="{{ .original | relURL }}" data-preview="{{ .preview | relURL }}"
-                  data-poster="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}"
-                  data-label="{{ .label }}" data-caption="{{ delimit .captions " / " }}"
-                  {{ if gt (len .captions) 1 }}data-split{{ end }}{{ if eq .original .preview }} data-untrimmed{{ end }}></template>
-              {{ end }}
-              <video class="hero-backdrop" data-hero-video muted playsinline preload="none"></video>
-            {{ else }}
-              <img class="hero-backdrop" src="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}" alt="">
-            {{ end }}
-            <div class="hero-shell">
-              <div class="hero-copy">
-                <span class="feature-label">Research spotlight</span>
-                <h2>{{ .title }}</h2>
-                <p class="hero-lede">{{ .lede }}</p>
-                <div class="hero-actions">
-                  <a class="button button-primary" href="{{ printf "research/#%s" .direction | relURL }}" aria-label="Explore {{ .title }}">Explore direction <span aria-hidden="true">↗</span></a>
-                  {{ if $demos }}
-                    <button type="button" class="button button-ghost demo-watch" data-full-demo aria-haspopup="dialog" aria-label="Watch full demo for {{ .title }}">
-                      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg>
-                      Full demo
-                    </button>
-                  {{ end }}
-                </div>
+            <div class="hero-copy">
+              <span class="feature-label">Research spotlight</span>
+              <h2>{{ .title }}</h2>
+              <p class="hero-lede">{{ .lede }}</p>
+              <div class="hero-actions">
+                <a class="button button-primary" href="{{ printf "research/#%s" .direction | relURL }}" aria-label="Explore {{ .title }}">Explore direction <span aria-hidden="true">↗</span></a>
               </div>
             </div>
+            <figure class="hero-demo">
+              {{ if $demos }}
+                {{ range $demo := $demos }}
+                  <template data-demo="{{ .original | relURL }}" data-preview="{{ .preview | relURL }}"
+                    data-poster="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}"
+                    data-label="{{ .label }}" data-caption="{{ delimit .captions " / " }}"
+                    {{ with .framing.split }}data-split="{{ . }}"{{ end }}
+                    {{ with .framing.focusY }}data-focus-y="{{ . }}"{{ end }}
+                    {{ if .framing.camera }}data-camera{{ end }}
+                    {{ if .framing.axes }}data-plot{{ end }}
+                    {{ if eq .original .preview }}data-untrimmed{{ end }}>
+                    {{ if and .framing.view (eq (len .captions) 2) }}
+                      <div class="demo-views" role="group" aria-label="Choose a video view">
+                        {{ range $i, $view := slice "left" "right" "both" }}
+                          <button type="button" data-view="{{ $view }}" aria-pressed="{{ eq $demo.framing.view $view }}">{{ if eq $view "both" }}Both{{ else }}{{ index $demo.captions $i }}{{ end }}</button>
+                        {{ end }}
+                      </div>
+                    {{ else }}
+                      <span>{{ delimit .captions " / " }}</span>
+                    {{ end }}
+                  </template>
+                {{ end }}
+                <div class="demo-screen"><video data-hero-video muted playsinline preload="none"></video></div>
+                <figcaption>
+                  <div data-demo-caption></div>
+                  <button type="button" class="demo-watch" data-full-demo aria-haspopup="dialog" aria-label="Watch full demo for {{ .title }}">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg>
+                    Full demo
+                  </button>
+                </figcaption>
+              {{ else }}
+                <div class="demo-screen"><img src="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}" alt=""></div>
+              {{ end }}
+            </figure>
           {{ else }}
             <div class="hero-shell hero-intro">
               <span class="feature-label">PAIRS Lab · HKUST(GZ)</span>
@@ -51,6 +66,9 @@
               <p class="hero-lede">{{ .lede }}</p>
               <div class="hero-actions">
                 <a class="button button-primary" href="{{ .primary_url | relURL }}">{{ .primary_label }} <span aria-hidden="true">→</span></a>
+                {{ with site.GetPage "/about" }}
+                  <a class="button button-ghost" href="{{ .RelPermalink }}">{{ .Title }} <span aria-hidden="true">→</span></a>
+                {{ end }}
                 <a class="button button-ghost" href="{{ .secondary_url | relURL }}">{{ .secondary_label }} <span aria-hidden="true">→</span></a>
               </div>
             </div>
@@ -100,12 +118,8 @@
         <h2>Latest news</h2>
         <a class="text-link" href="{{ "news/" | relURL }}">More news <span>→</span></a>
       </div>
-      <div class="news-list">
-        {{ $news := where site.RegularPages "Section" "news" }}
-        {{ range first 3 $news.ByDate.Reverse }}
-          {{ partial "news-row.html" . }}
-        {{ end }}
-      </div>
+      {{ $news := where site.RegularPages "Section" "news" }}
+      {{ partial "news-spotlight.html" $news.ByDate.Reverse }}
     </div>
   </section>
 

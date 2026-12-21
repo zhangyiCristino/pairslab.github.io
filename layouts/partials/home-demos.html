@@ -9,6 +9,8 @@
   {{- range $clip := $clips -}}
     {{- $src := $clip.src -}}
     {{- if or (not $src) (in $seen $src) }}{{ continue }}{{ end -}}
+    {{- $stem := path.BaseName $src -}}
+    {{- if and $.featured_demo (ne $stem $.featured_demo) }}{{ continue }}{{ end -}}
     {{- $local := strings.TrimPrefix "/" $src -}}
     {{- if and (hasPrefix $local "media/") (not (fileExists (path.Join "static" $local))) -}}
       {{- warnf "Missing Research demo %q, skipping it on the homepage" $src -}}
@@ -19,8 +21,8 @@
     {{- $image := $clip.poster | default $topic.poster | default $.image -}}
     {{- $label := $clip.label | default $topic.media_label | default "Research demo" -}}
     {{- $captions := slice $label -}}
+    {{- $framing := dict -}}
     {{- /* A matching homepage edit is optional. New uploads work without one. */ -}}
-    {{- $stem := path.BaseName $src -}}
     {{- $edited := printf "media/home/%s.mp4" $stem -}}
     {{- $still := printf "images/hero/%s.jpg" $stem -}}
     {{- if and (eq (path.Dir $local) "media/research/demos") (fileExists (path.Join "static" $edited)) (resources.Get $still) -}}
@@ -29,9 +31,10 @@
       {{- with index site.Data.home_demos $stem -}}
         {{- $label = .label -}}
         {{- $captions = .captions -}}
+        {{- $framing = dict "view" .initial_view "split" .split "axes" .keep_axes "camera" $topic.focus_camera "focusY" .focus_y -}}
       {{- end -}}
     {{- end -}}
-    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions) -}}
+    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions "framing" $framing) -}}
   {{- end -}}
 {{- end -}}
 {{- return $options -}}

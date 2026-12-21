@@ -370,7 +370,7 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
-/* Keep a stable stage while the photo and video backgrounds crossfade. */
+/* Keep a stable stage as the slides crossfade. */
 .hero-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -431,8 +431,7 @@ button {
   color: var(--navy);
 }
 
-.hero-campus,
-.hero-backdrop {
+.hero-campus {
   position: absolute;
   inset: 0;
   width: 100%;

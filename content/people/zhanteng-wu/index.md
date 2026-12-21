@@ -1,6 +1,6 @@
 ---
 title: Zhanteng Wu
-description: Zhanteng Wu is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Zhanteng Wu is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 100
 role: MPhil Student
@@ -21,4 +21,4 @@ card_interests:
   - Reinforcement Learning
 ---
 
-At PAIRS Lab, Zhanteng Wu researches reinforcement learning, embodied AI, and lightweight AI for edge devices while pursuing his degree at The Hong Kong University of Science and Technology (Guangzhou).
+Zhanteng Wu is an MPhil student at PAIRS Lab, HKUST(GZ). His research interests include reinforcement learning, embodied AI, and lightweight AI for edge devices.

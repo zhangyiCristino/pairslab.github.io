@@ -1,0 +1,43 @@
+<div class="member-toolbar" data-member-tools hidden>
+  <div class="people-member-search" data-member-search>
+    <label class="sr-only" for="member-search">Find a member</label>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+    <input id="member-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="member-search-results" autocomplete="off" spellcheck="false" placeholder="Search by name…" data-member-search-input>
+    <div class="people-member-search-popup" data-member-search-popup hidden>
+      <div id="member-search-results" role="listbox" aria-label="Members" data-member-search-results></div>
+    </div>
+  </div>
+  <select aria-label="Filter by role" data-member-role>
+    <option value="">All roles</option>
+    {{ range uniq (apply . "index" "." "role") }}
+      {{ with . }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+    {{ end }}
+  </select>
+  <span class="member-count" role="status" data-member-count>{{ len . }} members</span>
+  <div class="member-views" role="group" aria-label="Member view">
+    <button type="button" data-member-view="carousel" title="Carousel view" aria-pressed="true">
+      <svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h8v12H5zM3 4H1v8h2m12-8h2v8h-2"/></svg>
+      <span>Carousel</span>
+    </button>
+    <button type="button" data-member-view="grid" title="Grid view" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg>
+      <span>Grid</span>
+    </button>
+  </div>
+</div>
+
+<div class="member-grid" data-member-grid>
+  {{ range . }}
+    <a class="member-tile" href="{{ .url }}" data-role="{{ .role }}">
+      <span class="people-carousel-photo">
+        <img src="{{ .image }}" alt="" loading="lazy" decoding="async"{{ with .style }} style="{{ . | safeCSS }}"{{ end }}>
+      </span>
+      <h2>{{ .name }}</h2>
+      <span class="member-role">{{ .role }}</span>
+    </a>
+  {{ end }}
+</div>
+<div class="member-empty" data-member-empty hidden>
+  <p>No members match your search and role.</p>
+  <button type="button" class="text-link" data-member-reset>Clear filters</button>
+</div>

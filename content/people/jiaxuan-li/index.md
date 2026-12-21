@@ -1,6 +1,6 @@
 ---
 title: Jiaxuan Li
-description: Jiaxuan Li is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Jiaxuan Li is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 100
 role: MPhil Student
@@ -20,4 +20,4 @@ card_interests:
   - Robot Learning
 ---
 
-Jiaxuan Li is currently pursuing his master's degree in Robotics and Autonomous Systems at HKUST(GZ), Guangzhou, China. He is also serving as an MPhil Student at PAIRS Lab, The Hong Kong University of Science and Technology (Guangzhou). His research interests include multimodal embodied perception, embodied neuromorphic intelligence, robot learning, and embodied large models.
+Jiaxuan Li is an MPhil student in Robotics and Autonomous Systems at HKUST(GZ) and a member of PAIRS Lab. His research interests include multimodal embodied perception, embodied neuromorphic intelligence, robot learning, and embodied large models.

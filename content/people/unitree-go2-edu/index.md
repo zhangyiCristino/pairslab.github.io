@@ -23,4 +23,4 @@ card_interests:
 projects_note: Projects will be added soon.
 ---
 
-Unitree Go2 EDU is the lab’s four-legged field scout: curious about every hallway and always ready to take navigation algorithms beyond the simulator. At PAIRS Lab, it supports experiments in robust locomotion, autonomous navigation, multimodal perception, and real-world deployment.
+We use the Unitree Go2 EDU to test autonomous navigation on a four-legged robot. Our research examines how the robot combines data from multiple sensors to detect obstacles, plan a path and maintain a stable gait.

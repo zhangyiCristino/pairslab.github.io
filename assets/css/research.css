@@ -16,47 +16,207 @@
   font-weight: 550;
 }
 .page-research main a:hover { color: var(--blue); }
-/* The overview links and pinned navigation lead to the same sections. */
-.research-map {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(18px, 1.8vw, 28px);
-  padding-bottom: clamp(26px, 2.5vw, 40px);
+/* Keep all four links usable as a grid without scripting. */
+.direction-deck {
+  --front: 54%;
+  --travel: 58%;
+  --tilt: 27deg;
+  --turn: .54s cubic-bezier(.22,.68,.25,1);
+  --arrow: 44px;
+  padding-bottom: clamp(24px, 3vw, 40px);
   border-bottom: 1px solid var(--line-strong);
 }
-.research-cover {
+.direction-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 16px;
+  place-items: center;
+  isolation: isolate;
+}
+.direction-step, .direction-index { display: none; }
+.direction-card {
   display: block;
+  position: relative;
+  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--bg-alt);
-  border-radius: 4px;
+  background: var(--navy);
+  border-radius: 8px;
 }
-.research-cover img { width: 100%; height: 100%; object-fit: cover; object-position: right; }
-/* Focus on the camera, mesh and simulated scene in the split-screen footage. */
-.research-map a[href="#robust-autonomy"] img { transform: scale(1.32); transform-origin: right center; }
-.research-map a[href="#human-sensing"] img { transform: scale(1.33); transform-origin: right center; }
-.research-map a[href="#scalable-physical-ai"] img { transform: scale(1.07); transform-origin: right center; }
-.research-map-title {
+.direction-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right;
+  transform-origin: right center;
+}
+/* Use the camera view and right-hand panels of the split-screen demos. */
+.direction-card[href="#robust-autonomy"] img { transform: scale(1.32); }
+.direction-card[href="#human-sensing"] img { transform: scale(1.33); }
+.direction-card[href="#scalable-physical-ai"] img { transform: scale(1.07); }
+.direction-caption {
+  position: absolute;
+  inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  margin: 15px 0 5px;
-  color: var(--navy-2);
-  font-size: clamp(1rem, 1.65vw, 1.36rem);
-  font-weight: 630;
+  flex-direction: column;
+  justify-content: end;
+  padding: 0 12% 4.5% 5%;
+  background: linear-gradient(transparent 35%, rgba(0,20,44,.12) 49%, rgba(0,20,44,.94));
+  color: white;
+  font-size: clamp(.875rem, 1.24vw, 1.06rem);
+  line-height: 1.4;
+}
+.direction-caption strong {
+  font: 550 clamp(1.75rem, 3vw, 2.625rem)/1.07 var(--font-heading);
   letter-spacing: -.025em;
-  line-height: 1.2;
+  margin-bottom: 4px;
+  text-wrap: balance;
 }
-.research-map-title svg { flex-shrink: 0; color: var(--blue); }
-.research-map a:hover .research-map-title { color: var(--blue); }
-.research-example {
-  display: block;
+.direction-deck svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.direction-caption svg { position: absolute; right: 5%; bottom: 9%; }
+.direction-card:hover .direction-caption svg { color: var(--accent); }
+.direction-card:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+
+.direction-deck.is-ready .direction-stage {
+  grid-template-columns: 100%;
+  gap: 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.direction-deck.is-ready .direction-stage::before {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: end;
+  width: calc(var(--front) + 8%);
+  height: 34px;
+  transform: translateY(50%);
+  background: radial-gradient(ellipse, rgb(0 35 74 / 20%), transparent 70%);
+}
+.direction-card[data-place] {
+  grid-area: 1 / 1;
+  width: var(--front);
+  transform: translateX(0) perspective(1100px) rotateY(0) scale(1);
+  clip-path: inset(0 round 8px);
+  transition: transform var(--turn), clip-path var(--turn), opacity .38s;
+}
+.direction-card[data-place="front"] { z-index: 2; }
+.direction-card[data-place="right"] {
+  z-index: 1;
+  clip-path: inset(0 0 0 34% round 8px);
+  transform: translateX(var(--travel)) perspective(1100px) rotateY(var(--tilt)) scale(.79);
+}
+.direction-card[data-place="left"] {
+  z-index: 1;
+  clip-path: inset(0 34% 0 0 round 8px);
+  transform: translateX(calc(-1 * var(--travel))) perspective(1100px) rotateY(calc(-1 * var(--tilt))) scale(.79);
+}
+.direction-card[data-place="back"] {
+  transform: translateX(0) perspective(1100px) rotateY(0) scale(.56);
+  opacity: 0;
+}
+.direction-caption { transition: opacity .2s .18s; }
+.direction-card img { transition: opacity .3s, translate var(--turn), object-position var(--turn); }
+.direction-card[inert] img { opacity: .7; }
+.direction-card[inert] .direction-caption { opacity: 0; transition: opacity .1s; }
+/* Keep the subjects in the exposed part of each side preview. */
+@media (min-width: 691px) {
+  .direction-card[href="#robust-autonomy"] { --subject: 35%; }
+  .direction-card[href="#human-sensing"] { --subject: 58%; }
+  .direction-card[data-place="left"] img { translate: calc(35% - var(--subject, 50%)) 0; }
+  .direction-card[data-place="right"] img { translate: calc(65% - var(--subject, 50%)) 0; }
+}
+
+/* Each exposed side of the carousel is one continuous button. */
+.is-ready .direction-step {
+  display: grid;
+  grid-area: 1 / 1;
+  z-index: 3;
+  justify-self: start;
+  place-items: center;
+  width: calc((100% - var(--front)) / 2);
+  height: 89%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.direction-step[data-step="1"] { justify-self: end; }
+@media (min-width: 691px) {
+  .direction-step svg { justify-self: start; margin-left: 15%; }
+  .direction-step[data-step="1"] svg { justify-self: end; margin-right: 15%; }
+}
+.direction-step svg {
+  width: var(--arrow);
+  height: var(--arrow);
+  padding: calc(var(--arrow) * .24);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 2px 14px rgba(0,26,57,.19);
+}
+.direction-step:is(:hover, :focus-visible) svg { background: var(--blue); color: #fff; }
+.direction-step:focus-visible { outline-offset: -3px; }
+.is-ready .direction-index {
+  width: min(840px, 100%);
+  margin: clamp(20px, 2.3vw, 32px) auto 0;
+  display: flex;
+  gap: clamp(6px, 1.7vw, 24px);
+}
+.direction-index button {
+  display: flex;
+  flex: 1;
+  gap: .68em;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 0;
+  border-bottom: 3px solid var(--line);
+  background: transparent;
   color: var(--body);
-  font-size: 1rem;
-  line-height: 1.52;
-  text-wrap: pretty;
+  font-size: clamp(.9rem, 1.4vw, 1.075rem);
+  line-height: 1.3;
+  font-weight: 550;
+  cursor: pointer;
 }
+.direction-index span { font-size: .77em; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.direction-index button:hover { color: var(--blue); border-color: var(--accent); }
+.direction-index [aria-pressed="true"] { color: var(--blue); border-color: currentColor; font-weight: 650; }
+@media (max-width: 940px) {
+  .direction-deck { --front: 62%; --travel: 48%; --arrow: 40px; }
+  .direction-card { aspect-ratio: 1.55; }
+  .direction-card[href="#robust-autonomy"] img { transform: scale(1.15); }
+  .direction-card[href="#human-sensing"] img { transform: scale(1.14); }
+  .direction-card[href="#scalable-physical-ai"] img { transform: none; }
+}
+@media (max-width: 690px) {
+  .direction-deck { --front: 72%; --travel: 39%; --arrow: 34px; }
+  .direction-card { aspect-ratio: 1.08; }
+  .is-ready .direction-step { width: calc((100% - var(--front)) / 2 + 12px); margin-inline: -12px; }
+  .direction-card[data-place="left"] img { translate: -26% 0; }
+  .direction-card[data-place="right"] img { translate: 31% 0; }
+  .direction-card[href="#robust-autonomy"] img { transform: none; object-position: 72% center; }
+  .direction-card[href="#robust-autonomy"][data-place="right"] img { object-position: 45% center; }
+  .direction-card[href="#embodied-autonomy"] img { object-position: center; }
+  .direction-card[href="#human-sensing"] img { transform: none; }
+  .direction-card[href="#scalable-physical-ai"] img { object-position: 90% center; }
+  .direction-caption {
+    padding: 0 6% 6%;
+    font-size: clamp(.77rem, 3.2vw, .92rem);
+    background: linear-gradient(transparent 28%, rgba(0,20,44,.58) 68%, rgba(0,20,44,.94));
+  }
+  .direction-caption strong { font-size: clamp(1.34rem, 5.5vw, 1.95rem); }
+  .direction-caption svg { width: 20px; right: 6%; top: 6%; filter: drop-shadow(0 0 3px #012); }
+  .direction-index button { flex-direction: column; gap: 4px; font-size: clamp(.68rem, 3.08vw, .9rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .direction-card[data-place], .direction-card img, .direction-caption { transition: none; }
+}
+
 .research-choices {
   position: fixed;
   inset: var(--header-height) 0 auto;
@@ -433,7 +593,6 @@ html:not(.js) video[data-poster] { display: none; }
 html:has(.research-player[open]) { overflow: hidden; }
 
 @media (max-width: 1180px) {
-  .research-example { font-size: .95rem; }
   .project-index button:not([hidden]) { grid-template-columns: 59px minmax(0, 1fr); gap: 10px; padding: 9px; min-height: 74px; }
   .project-credit strong { font-size: 1rem; }
   .project-credit { font-size: .79rem; }
@@ -444,8 +603,6 @@ html:has(.research-player[open]) { overflow: hidden; }
   .project-index { --visible-projects: 3; }
 }
 @media (max-width: 940px) {
-  .research-map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-  .research-map-title { margin-top: 12px; font-size: 1.28rem; }
   .research-choices .direction-short { display: inline; }
   .research-choices a:has(.direction-short) .direction-name { display: none; }
   .research-choices > div { width: 100%; padding-inline: max(16px, calc((100% - var(--shell)) / 2)); }
@@ -477,23 +634,6 @@ html:has(.research-player[open]) { overflow: hidden; }
 }
 @media (max-width: 640px) {
   .page-research { --direction-height: 58px; }
-  .research-map { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 0; }
-  .research-map a {
-    display: grid;
-    align-content: center;
-    grid-template-columns: 26% minmax(0, 1fr);
-    column-gap: 14px;
-    border-top: 1px solid var(--line);
-    padding: 16px 0;
-  }
-  .research-cover { grid-row: 1 / 3; aspect-ratio: 1.45; align-self: center; }
-  .research-map a[href="#robust-autonomy"] img { transform: scale(1.14); object-position: 80% center; }
-  .research-map a[href="#embodied-autonomy"] img { object-position: center; }
-  .research-map a[href="#human-sensing"] img { transform: scale(1.1); object-position: right; }
-  .research-map a[href="#scalable-physical-ai"] img { transform: none; object-position: 87% center; }
-  .research-map-title { align-self: end; font-size: clamp(1rem, 4.4vw, 1.2rem); margin: 0 0 5px; }
-  .research-map-title svg { width: 16px; }
-  .research-example { font-size: .91rem; line-height: 1.43; }
   .project-tools { font-size: .82rem; margin-bottom: 10px; }
   .project-switcher { gap: 6px; }
   .project-switcher > button { width: 35px; height: 35px; font-size: 1.12rem; }

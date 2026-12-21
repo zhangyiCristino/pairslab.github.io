@@ -21,11 +21,13 @@ Open `http://localhost:1313/`.
 
 ## Update content
 
+- About the lab: `content/about/_index.md`
 - Research directions: `data/research.yaml`
 - Publications: `data/publications.yaml`
 - People: `data/people.yaml`
 - PI directory data: `data/people.yaml`
 - PhD, MPhil, and RA profiles: one page bundle per member under `content/people/`
+- The directory lists the director first and sorts the other members by surname. Set `family_name` in a profile if the surname is more than one word or does not appear last.
 - Shareable member submission package: `member-profile-template/`
 - News: one page bundle per update under `content/news/`; the homepage automatically shows the three most recent entries
 - Recruitment copy: `layouts/join/list.html`

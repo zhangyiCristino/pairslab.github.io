@@ -1,0 +1,24 @@
+{{/* Prefer an illustrated lead without displacing any of the three newest updates. */}}
+{{ $latest := first 3 . }}
+{{ $lead := first 1 (where $latest "Params.image" "!=" nil) | default (first 1 $latest) }}
+{{ $stories := $lead | append (complement $lead $latest) }}
+<div class="news-spotlight">
+  {{ range $index, $story := $stories }}
+    {{ $image := partial "news-image-url.html" . }}
+    <a class="news-feature{{ if not $index }} news-lead{{ end }}" href="{{ .RelPermalink }}">
+      {{ with $image }}
+        <img class="news-feature-image{{ if eq $story.Params.image_fit "contain" }} is-contained{{ end }}" src="{{ . }}" alt="" loading="lazy" decoding="async">
+      {{ end }}
+      <div class="news-feature-copy">
+        <div class="news-feature-meta">
+          <span class="news-label">{{ .Params.category }}</span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+        </div>
+        <h3>{{ .Title }}</h3>
+        {{ if or (not $index) (not $image) }}
+          <p>{{ .Params.summary | default .Description | default (.Summary | plainify) }}</p>
+        {{ end }}
+      </div>
+    </a>
+  {{ end }}
+</div>

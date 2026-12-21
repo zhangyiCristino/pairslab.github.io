@@ -16,7 +16,8 @@
   lede: We combine radar, thermal imaging and other sensors to help robots detect obstacles and navigate safely in poor visibility.
 
 - direction: embodied-autonomy
-  compact: Robotics
+  name: Manipulation
+  featured_demo: palm-progress
   lede: We study how robots plan multi-step tasks, remember what they have done and recover when a step goes wrong.
 
 - direction: human-sensing

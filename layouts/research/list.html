@@ -3,19 +3,31 @@
     <h1>Research</h1>
     <p>We study how Physical AI helps robots perceive, act and learn.</p>
   </header>
-  <nav class="research-map section-shell" aria-label="Explore research directions">
-    {{ range site.Data.research }}
-      <a href="#{{ .id }}">
-        <span class="research-cover">
-          <img src="{{ partial "image-url.html" (dict "src" .cover "width" 904) }}" alt="">
-        </span>
-        <span class="research-map-title">
-          {{ .overview_title }}
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
-        </span>
-        <span class="research-example">{{ .example }}</span>
-      </a>
-    {{ end }}
-  </nav>
+  <section class="direction-deck section-shell" aria-label="Explore research directions">
+    <div class="direction-stage">
+      <button type="button" class="direction-step" data-step="-1" aria-label="Previous research direction">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      {{ range site.Data.research }}
+        <a class="direction-card" href="#{{ .id }}">
+          <img src="{{ partial "image-url.html" (dict "src" .cover "width" 1280) }}" alt="" draggable="false">
+          <span class="direction-caption">
+            <strong>{{ .overview_title }}</strong>
+            {{ .example }}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
+          </span>
+        </a>
+      {{ end }}
+      <button type="button" class="direction-step" data-step="1" aria-label="Next research direction">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="direction-index" role="group" aria-label="Select a research direction">
+      {{ range site.Data.research }}
+        <button type="button"><span>{{ .number }}</span>{{ .compact_title }}</button>
+      {{ end }}
+    </div>
+    <span class="sr-only" role="status"></span>
+  </section>
   {{ partial "research-programs.html" (dict "programs" site.Data.research) }}
 {{ end }}

@@ -19,22 +19,10 @@
     </div>
   </section>
 
-  {{ with first 3 (where $news "Params.image" "!=" nil) }}
-    <section class="news-spotlight section-shell" data-news-spotlight aria-labelledby="spotlight-heading">
-      <div class="spotlight-media">
-        {{ range $i, $story := . }}
-          <a href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true"{{ if $i }} hidden{{ end }}>
-            <img src="{{ partial "news-image-url.html" . }}" alt=""{{ if eq .Params.image_fit "contain" }} class="is-contained"{{ end }}>
-            <span>{{ .Params.summary | default .Description }}</span>
-          </a>
-        {{ end }}
-      </div>
-      <div class="spotlight-headlines">
-        <h2 class="section-kicker" id="spotlight-heading">In the spotlight</h2>
-        {{ range $i, $story := . }}
-          <a href="{{ .RelPermalink }}"{{ if not $i }} class="is-current"{{ end }}>{{ .Title }}</a>
-        {{ end }}
-      </div>
+  {{ with $news }}
+    <section class="news-highlights section-shell" aria-labelledby="spotlight-heading">
+      <h2 id="spotlight-heading" class="sr-only">Latest news</h2>
+      {{ partial "news-spotlight.html" . }}
     </section>
   {{ end }}
 

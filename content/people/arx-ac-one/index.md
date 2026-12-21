@@ -24,4 +24,4 @@ card_interests:
 projects_note: Projects will be added soon.
 ---
 
-AC One is the lab’s ambidextrous teammate. With two arms and one shared workspace, it never argues about which hand should do the job. It supports our research in bimanual manipulation, imitation learning, coordinated control, and long-horizon robotic tasks.
+The ARX AC One has two arms that share a workspace. We use it to study how robots learn bimanual tasks from demonstrations and coordinate both arms over a sequence of actions.

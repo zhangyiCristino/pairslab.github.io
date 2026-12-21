@@ -32,9 +32,11 @@
     {{ end }}
     <link rel="preload" href="{{ "fonts/newsreader-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ "fonts/inter-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-    {{ if eq .Section "research" }}
-      {{ $researchStyle := resources.Get "css/research.css" | minify | fingerprint }}
-      <link rel="stylesheet" href="{{ $researchStyle.RelPermalink }}">
+    {{ if in (slice "about" "research") .Section }}
+      {{ with resources.Get (printf "css/%s.css" .Section) }}
+        {{ $sectionStyle := . | minify | fingerprint }}
+        <link rel="stylesheet" href="{{ $sectionStyle.RelPermalink }}">
+      {{ end }}
     {{ end }}
     {{ $editorial := resources.Get "css/editorial.css" | minify | fingerprint }}
     <link rel="stylesheet" href="{{ $editorial.RelPermalink }}">

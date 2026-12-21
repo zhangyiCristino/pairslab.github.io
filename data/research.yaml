@@ -87,7 +87,7 @@
   overview_title: Simulation & learning
   compact_title: Simulation
   cover: images/hero/scene-real-to-sim.jpg
-  example: Training robots in virtual scenes
+  example: Helping robots perceive the physical world through simulation
   focus: A grasp that works in simulation can fail on a real robot. We use real trials to refine virtual objects and study how to generate realistic motion, radar and touch data for training.
   label: Synthesize and scale
   display_title: Generative Simulation and Robot Learning

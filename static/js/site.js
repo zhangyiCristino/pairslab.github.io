@@ -126,6 +126,16 @@
       const demos = [...slide.querySelectorAll("template[data-demo]")];
       if (!demos.length) return null;
       const video = slide.querySelector("[data-hero-video]");
+      const caption = slide.querySelector("[data-demo-caption]");
+      const watch = slide.querySelector("[data-full-demo]");
+      // Reframe the playing clip without seeking or starting a second decoder.
+      caption.addEventListener("click", (event) => {
+        const selected = event.target.closest("[data-view]");
+        if (!selected) return;
+        caption.querySelectorAll("[data-view]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button === selected));
+        });
+      });
       let remaining = [];
       let last;
       return () => {
@@ -140,16 +150,19 @@
         delete video.dataset.previewEnded;
         video.dataset.src = demo.dataset.preview;
         video.toggleAttribute("data-untrimmed", demo.hasAttribute("data-untrimmed"));
-        video.toggleAttribute("data-split", demo.hasAttribute("data-split"));
+        video.toggleAttribute("data-camera", demo.hasAttribute("data-camera"));
+        video.toggleAttribute("data-plot", demo.hasAttribute("data-plot"));
+        video.style.setProperty("--split", demo.dataset.split || "0.5");
+        video.style.setProperty("--focus-y", demo.dataset.focusY || "50%");
         video.poster = demo.dataset.poster;
         video.setAttribute("aria-label", demo.dataset.label);
         if (video.hasAttribute("src")) {
           video.removeAttribute("src");
           video.load();
         }
-        const watch = slide.querySelector("[data-full-demo]");
         watch.dataset.fullDemo = demo.dataset.demo;
         watch.dataset.caption = demo.dataset.caption;
+        caption.replaceChildren(demo.content.cloneNode(true));
       };
     });
 
@@ -265,7 +278,8 @@
 
     heroSlider.querySelectorAll("[data-full-demo]").forEach((button) => {
       button.addEventListener("click", () => {
-        dialog.querySelector("h2").textContent = [slides[currentIndex].getAttribute("aria-label"), button.dataset.caption].filter(Boolean).join(" · ");
+        const slide = slides[currentIndex];
+        dialog.querySelector("h2").textContent = [slide.getAttribute("aria-label"), button.dataset.caption].filter(Boolean).join(" · ");
         player.src = button.dataset.fullDemo;
         dialog.showModal();
         updatePlayback();
@@ -324,24 +338,19 @@
     const cards = Array.from(peopleCarousel.querySelectorAll("[data-people-card]"));
     const details = Array.from(peopleCarousel.querySelectorAll("[data-people-detail]"));
     const dots = Array.from(peopleCarousel.querySelectorAll("[data-people-dot]"));
-    const filters = Array.from(peopleCarousel.closest(".people-original-panel")?.querySelectorAll("[data-people-filter]") || []);
+    const panel = peopleCarousel.closest(".people-original-panel");
     const previous = peopleCarousel.querySelector("[data-people-prev]");
     const next = peopleCarousel.querySelector("[data-people-next]");
-    const search = peopleCarousel.closest(".people-original-panel")?.querySelector("[data-member-search]");
-    let activeGroup = "all";
+    const search = panel?.querySelector("[data-member-search]");
+    let visibleIndexes = cards.map((_, index) => index);
     let activeIndex = 0;
     let rotationIndex = 0;
     let touchStartX = null;
 
-    const getVisibleIndexes = () => cards.reduce((indexes, card, index) => {
-      if (activeGroup === "all" || card.dataset.group === activeGroup) indexes.push(index);
-      return indexes;
-    }, []);
-
     const wrapIndex = (index, length) => (index + length) % length;
 
     const renderPeopleCarousel = () => {
-      const visibleIndexes = getVisibleIndexes();
+      if (peopleCarousel.hidden) return;
       const visibleCount = visibleIndexes.length;
       if (!visibleCount) return;
 
@@ -357,22 +366,15 @@
       cards.forEach((card, cardIndex) => {
         const visiblePosition = visibleIndexes.indexOf(cardIndex);
         const isVisible = visiblePosition !== -1;
-        card.hidden = !isVisible;
-
-        if (!isVisible) {
-          details[cardIndex].hidden = true;
-          dots[cardIndex].hidden = true;
-          return;
-        }
-
         const isActive = visiblePosition === activeIndex;
-        card.style.setProperty("--album-slot", `${visiblePosition * angleStep}deg`);
+        card.hidden = !isVisible;
+        if (isVisible) card.style.setProperty("--album-slot", `${visiblePosition * angleStep}deg`);
         card.classList.toggle("is-active", isActive);
         card.setAttribute("aria-pressed", String(isActive));
         card.tabIndex = isActive ? 0 : -1;
 
         details[cardIndex].hidden = !isActive;
-        dots[cardIndex].hidden = false;
+        dots[cardIndex].hidden = !isVisible;
         dots[cardIndex].classList.toggle("is-active", isActive);
         dots[cardIndex].setAttribute("aria-current", isActive ? "true" : "false");
       });
@@ -383,7 +385,7 @@
     };
 
     const selectRelative = (offset) => {
-      const visibleCount = getVisibleIndexes().length;
+      const visibleCount = visibleIndexes.length;
       if (visibleCount < 2) return;
       activeIndex = wrapIndex(activeIndex + offset, visibleCount);
       rotationIndex += offset;
@@ -391,7 +393,7 @@
     };
 
     const selectPosition = (position) => {
-      const count = getVisibleIndexes().length;
+      const count = visibleIndexes.length;
       let offset = position - activeIndex;
       if (offset > count / 2) offset -= count;
       if (offset < -count / 2) offset += count;
@@ -402,16 +404,20 @@
       const input = search.querySelector("[data-member-search-input]");
       const popup = search.querySelector("[data-member-search-popup]");
       const results = search.querySelector("[data-member-search-results]");
-      const empty = search.querySelector("[data-member-search-empty]");
-      const status = search.querySelector("[data-member-search-status]");
+      const toolbar = panel.querySelector("[data-member-tools]");
+      const roleFilter = toolbar.querySelector("[data-member-role]");
+      const views = toolbar.querySelectorAll("[data-member-view]");
+      const count = toolbar.querySelector("[data-member-count]");
+      const grid = panel.querySelector("[data-member-grid]");
+      const empty = panel.querySelector("[data-member-empty]");
+      let gridView = toolbar.querySelector('[data-member-view="grid"]').getAttribute("aria-pressed") === "true";
       const normalizeName = (value) => value.normalize("NFKD").toLowerCase()
         .replace(/[\u0300-\u036f]/g, "").replace(/[\s\p{P}]+/gu, "");
-      const members = cards.map((card, index) => {
-        const name = card.querySelector(".people-carousel-card-name").textContent.trim();
-        const role = details[index].querySelector(".people-carousel-role, .people-carousel-director-title span")?.textContent.replace(/:$/, "").trim() || "";
-        return { name, role, index, keys: [normalizeName(name), normalizeName(name.split(/\s+/).reverse().join(" "))] };
+      const members = Array.from(grid.children, (tile, index) => {
+        const name = tile.querySelector("h2").textContent.trim();
+        const keys = [normalizeName(name), normalizeName(name.split(/\s+/).reverse().join(" "))];
+        return { tile, index, name, role: tile.dataset.role, keys };
       });
-      let matches = [];
       let highlighted = -1;
 
       const closeSearch = () => {
@@ -435,26 +441,60 @@
         }
       };
 
+      const showMembers = () => {
+        closeSearch();
+        const total = visibleIndexes.length;
+        count.textContent = `${total} ${total === 1 ? "member" : "members"}`;
+        empty.hidden = total > 0;
+        grid.hidden = !gridView || !total;
+        peopleCarousel.hidden = gridView || !total;
+        peopleCarousel.classList.toggle("is-single", total === 1);
+        renderPeopleCarousel();
+      };
+
+      const filterMembers = (selected = visibleIndexes[activeIndex]) => {
+        const query = normalizeName(input.value);
+        visibleIndexes = [];
+        for (const { tile, index, role, keys } of members) {
+          const matchesRole = !roleFilter.value || roleFilter.value === role;
+          tile.hidden = !matchesRole || !keys.some((key) => key.includes(query));
+          if (!tile.hidden) visibleIndexes.push(index);
+        }
+        activeIndex = Math.max(0, visibleIndexes.indexOf(selected));
+        rotationIndex = activeIndex;
+        showMembers();
+      };
+
+      views.forEach((button) => button.addEventListener("click", () => {
+        gridView = button.dataset.memberView === "grid";
+        views.forEach((view) => view.setAttribute("aria-pressed", String(view === button)));
+        showMembers();
+      }));
+      roleFilter.addEventListener("change", () => filterMembers());
+      panel.querySelector("[data-member-reset]").addEventListener("click", () => {
+        input.value = "";
+        roleFilter.value = "";
+        input.focus();
+        filterMembers();
+      });
+
       const chooseMember = (member) => {
-        const position = getVisibleIndexes().indexOf(member.index);
-        if (position === -1) return;
-        selectPosition(position);
         input.value = member.name;
         input.focus();
-        closeSearch();
-        status.textContent = `Showing ${member.name}${member.role ? `, ${member.role}` : ""}.`;
+        filterMembers(member.index);
+        if (gridView) member.tile.focus();
       };
 
       const openSearch = () => {
-        const query = normalizeName(input.value);
-        matches = members.filter((member) => member.keys.some((key) => key.includes(query)));
+        if (!visibleIndexes.length) return;
         results.replaceChildren();
-        matches.forEach((member) => {
+        visibleIndexes.forEach((index) => {
+          const member = members[index];
           const option = document.createElement("div");
           option.id = `member-search-option-${member.index}`;
           option.className = "people-member-search-option";
           option.setAttribute("role", "option");
-          option.setAttribute("aria-selected", String(member.index === getVisibleIndexes()[activeIndex]));
+          option.setAttribute("aria-selected", String(member.index === visibleIndexes[activeIndex]));
           const name = document.createElement("span");
           name.textContent = member.name;
           option.append(name);
@@ -470,31 +510,34 @@
         });
         popup.hidden = false;
         popup.scrollTop = 0;
-        empty.hidden = matches.length > 0;
         input.setAttribute("aria-expanded", "true");
         highlightResult(-1);
-        status.textContent = `${matches.length} matching members.`;
       };
 
-      input.addEventListener("focus", openSearch);
-      input.addEventListener("click", () => { if (popup.hidden) openSearch(); });
-      input.addEventListener("input", openSearch);
+      input.addEventListener("focus", () => { if (!gridView) openSearch(); });
+      input.addEventListener("click", () => { if (!gridView && popup.hidden) openSearch(); });
+      input.addEventListener("input", () => {
+        filterMembers();
+        if (!gridView) openSearch();
+      });
       input.addEventListener("keydown", (event) => {
         if (event.isComposing) return;
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !popup.hidden) {
           event.preventDefault();
           closeSearch();
         } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (popup.hidden) openSearch();
-          if (!matches.length) return;
+          if (!visibleIndexes.length) return;
           const index = highlighted < 0
-            ? (event.key === "ArrowDown" ? 0 : matches.length - 1)
-            : wrapIndex(highlighted + (event.key === "ArrowDown" ? 1 : -1), matches.length);
+            ? (event.key === "ArrowDown" ? 0 : visibleIndexes.length - 1)
+            : wrapIndex(highlighted + (event.key === "ArrowDown" ? 1 : -1), visibleIndexes.length);
           highlightResult(index);
-        } else if (event.key === "Enter" && !popup.hidden && matches.length) {
+        } else if (event.key === "Enter" && !popup.hidden) {
           event.preventDefault();
-          chooseMember(matches[Math.max(0, highlighted)]);
+          chooseMember(members[visibleIndexes[Math.max(0, highlighted)]]);
+        } else if (event.key === "Enter" && gridView && visibleIndexes.length === 1) {
+          members[visibleIndexes[0]].tile.click();
         } else if (event.key === "Tab") {
           closeSearch();
         }
@@ -505,7 +548,8 @@
       document.addEventListener("pointerdown", (event) => {
         if (!search.contains(event.target)) closeSearch();
       });
-      search.hidden = false;
+      toolbar.hidden = false;
+      filterMembers();
     }
 
     previous?.addEventListener("click", () => selectRelative(-1));
@@ -513,7 +557,7 @@
 
     cards.forEach((card, cardIndex) => {
       card.addEventListener("click", () => {
-        const visiblePosition = getVisibleIndexes().indexOf(cardIndex);
+        const visiblePosition = visibleIndexes.indexOf(cardIndex);
         if (visiblePosition === -1 || visiblePosition === activeIndex) return;
         selectPosition(visiblePosition);
       });
@@ -521,23 +565,9 @@
 
     dots.forEach((dot, dotIndex) => {
       dot.addEventListener("click", () => {
-        const visiblePosition = getVisibleIndexes().indexOf(dotIndex);
+        const visiblePosition = visibleIndexes.indexOf(dotIndex);
         if (visiblePosition === -1) return;
         selectPosition(visiblePosition);
-      });
-    });
-
-    filters.forEach((filter) => {
-      filter.addEventListener("click", () => {
-        activeGroup = filter.dataset.peopleFilter || "all";
-        activeIndex = 0;
-        rotationIndex = 0;
-        filters.forEach((item) => {
-          const isActive = item === filter;
-          item.classList.toggle("is-active", isActive);
-          item.setAttribute("aria-selected", String(isActive));
-        });
-        renderPeopleCarousel();
       });
     });
 
@@ -690,22 +720,6 @@
     }
 
     applyPublicationFilters();
-  }
-
-  const spotlight = document.querySelector("[data-news-spotlight]");
-  if (spotlight) {
-    const images = spotlight.querySelectorAll(".spotlight-media a");
-    const headlines = spotlight.querySelectorAll(".spotlight-headlines a");
-    headlines.forEach((link, index) => {
-      const preview = () => {
-        headlines.forEach((headline, i) => {
-          headline.classList.toggle("is-current", index === i);
-          images[i].hidden = index !== i;
-        });
-      };
-      link.addEventListener("focus", preview);
-      link.addEventListener("pointerenter", preview);
-    });
   }
 
   const newsArchive = document.querySelector("[data-news-archive]");

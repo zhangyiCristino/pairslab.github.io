@@ -3,47 +3,31 @@
 {{ $mascots := .mascots }}
 {{ $itemLabel := .itemLabel | default "profile" }}
 
-{{ if .search }}
-  <div class="people-member-search" data-member-search hidden>
-    <label class="sr-only" for="member-search">Find a member</label>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
-    <input id="member-search" type="search" role="combobox" autocomplete="off" spellcheck="false" placeholder="Find a member by name…" aria-autocomplete="list" aria-expanded="false" aria-controls="member-search-results" data-member-search-input>
-    <div class="people-member-search-popup" data-member-search-popup hidden>
-      <div id="member-search-results" role="listbox" aria-label="Members" data-member-search-results></div>
-      <p class="people-member-search-empty" role="status" data-member-search-empty hidden>No matching members. Try another name.</p>
-    </div>
-    <span class="sr-only" role="status" data-member-search-status></span>
-  </div>
+{{/* Use the same order, portraits and crops for both member views. */}}
+{{ $cards := slice }}
+{{ range $pi }}
+  {{ $image := partial "image-url.html" (dict "src" .image "width" 640) }}
+  {{ $cards = $cards | append (dict "name" .name "role" .role "image" $image "url" (printf "people/%s/" .slug | relURL)) }}
+{{ end }}
+{{ range $pages }}
+  {{ $image := partial "member-image.html" (dict "page" . "src" .Params.image) }}
+  {{ $style := printf "--member-image-scale: %v; --member-image-position: %s;" (.Params.card_image_scale | default 1) (.Params.card_image_position | default "center top") }}
+  {{ $cards = $cards | append (dict "name" .Title "role" .Params.role "image" $image "style" $style "url" .RelPermalink "group" .Params.group) }}
+{{ end }}
+{{ range $mascots }}
+  {{ $image := partial "image-url.html" (dict "src" .image "width" 640) }}
+  {{ $cards = $cards | append (dict "name" .name "image" $image "width" .width "height" .height "group" "mascot") }}
 {{ end }}
 
-<div class="people-carousel" aria-roledescription="carousel" aria-label="{{ .label }}" tabindex="0" data-people-carousel>
+{{ if .search }}{{ partial "member-directory.html" $cards }}{{ end }}
+
+<div class="people-carousel" aria-roledescription="carousel" aria-label="{{ .label }}" tabindex="0" data-people-carousel{{ if .search }} hidden{{ end }}>
   <div class="people-carousel-stage" data-people-stage>
     <div class="people-carousel-ring" data-people-ring>
-      {{ range $pi }}
-        <button class="people-carousel-card" type="button" data-people-card aria-label="Show {{ .name }}">
+      {{ range $cards }}
+        <button class="people-carousel-card{{ if eq .group "infra" }} is-equipment{{ else if eq .group "mascot" }} is-mascot{{ end }}" type="button" data-people-card aria-label="Show {{ .name }}">
           <span class="people-carousel-photo">
-            <img src="{{ partial "image-url.html" (dict "src" .image "width" 640) }}" alt="{{ .name }}" loading="eager" decoding="async">
-          </span>
-          <span class="people-carousel-card-name">{{ .name }}</span>
-        </button>
-      {{ end }}
-
-      {{ range $pages }}
-        {{ $imageURL := partial "member-image.html" (dict "page" . "src" .Params.image) }}
-        {{ $imageScale := .Params.card_image_scale | default 1 }}
-        {{ $imagePosition := .Params.card_image_position | default "center top" }}
-        <button class="people-carousel-card{{ if eq .Params.group "infra" }} is-equipment{{ end }}" type="button" data-people-card aria-label="Show {{ .Title }}">
-          <span class="people-carousel-photo">
-            <img src="{{ $imageURL }}" alt="{{ .Title }}" loading="lazy" decoding="async" style="{{ printf "--member-image-scale: %v; --member-image-position: %s;" $imageScale $imagePosition | safeCSS }}">
-          </span>
-          <span class="people-carousel-card-name">{{ .Title }}</span>
-        </button>
-      {{ end }}
-
-      {{ range $mascots }}
-        <button class="people-carousel-card is-mascot" type="button" data-people-card aria-label="Show {{ .name }}">
-          <span class="people-carousel-photo">
-            <img src="{{ partial "image-url.html" (dict "src" .image "width" 640) }}" alt="{{ .name }}" width="{{ .width }}" height="{{ .height }}" loading="lazy" decoding="async">
+            <img src="{{ .image }}" alt="{{ .name }}"{{ with .width }} width="{{ . }}"{{ end }}{{ with .height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with .style }} style="{{ . | safeCSS }}"{{ end }}>
           </span>
           <span class="people-carousel-card-name">{{ .name }}</span>
         </button>
@@ -59,13 +43,7 @@
   </button>
 
   <div class="people-carousel-dots" aria-label="Choose a {{ $itemLabel }}" data-people-dots>
-    {{ range $pi }}
-      <button type="button" data-people-dot aria-label="Show {{ .name }}"></button>
-    {{ end }}
-    {{ range $pages }}
-      <button type="button" data-people-dot aria-label="Show {{ .Title }}"></button>
-    {{ end }}
-    {{ range $mascots }}
+    {{ range $cards }}
       <button type="button" data-people-dot aria-label="Show {{ .name }}"></button>
     {{ end }}
   </div>

@@ -7,6 +7,62 @@
   const preferStill = () => motion.matches || !!navigator.connection?.saveData;
   let paused = preferStill();
 
+  const onSwipe = (area, move, accepts = () => true) => {
+    let start;
+    area.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 && accepts(event.target) ? event.touches[0] : null;
+    }, {passive: true});
+    area.addEventListener('touchcancel', () => { start = null; });
+    area.addEventListener('touchend', event => {
+      if (!start) return;
+      const dx = event.changedTouches[0].clientX - start.clientX;
+      const dy = event.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) < Math.max(44, Math.abs(dy) * 1.5)) return;
+      if (event.cancelable) event.preventDefault();
+      move(dx < 0 ? 1 : -1);
+    });
+  };
+
+  // Rotating the overview never scrolls the page. Only the front link navigates.
+  const deck = document.querySelector('.direction-deck');
+  if (deck) {
+    const cards = [...deck.querySelectorAll('.direction-card')];
+    const choices = [...deck.querySelectorAll('.direction-index button')];
+    const status = deck.querySelector('[role="status"]');
+    const wrap = i => (i + cards.length) % cards.length;
+    let active = 0;
+    const show = index => {
+      const focusCard = document.activeElement === cards[active];
+      active = wrap(index);
+      cards.forEach((card, i) => {
+        const offset = wrap(i - active);
+        card.dataset.place = offset === 0 ? 'front' : offset === 1 ? 'right' :
+          offset === cards.length - 1 ? 'left' : 'back';
+        card.inert = i !== active;
+        choices[i].setAttribute('aria-pressed', String(i === active));
+      });
+      if (focusCard) cards[active].focus({preventScroll: true});
+      status.textContent = cards[active].querySelector('strong').textContent +
+        ', ' + (active + 1) + ' of ' + cards.length;
+    };
+    deck.querySelectorAll('.direction-step').forEach(button => {
+      button.addEventListener('click', () => show(active + Number(button.dataset.step)));
+    });
+    choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
+    deck.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = {ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: cards.length - 1}[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      show(target);
+      if (choices.includes(event.target)) choices[active].focus({preventScroll: true});
+    });
+    onSwipe(deck.querySelector('.direction-stage'), step => show(active + step));
+    show(Math.max(0, cards.findIndex(card => card.hash === location.hash)));
+    deck.classList.add('is-ready');
+  }
+
   const revealButton = button => {
     const row = button.parentElement;
     const bounds = row.getBoundingClientRect();
@@ -144,21 +200,9 @@
       switcher(media.querySelector('.project-views'), [...media.querySelectorAll('figure')]);
     });
     if (!selectProject || projects.length < 2) return;
-    let start;
-    gallery.addEventListener('touchstart', event => {
-      const onMedia = event.target.closest('.project-media figure, .project-media > img') && !event.target.closest('button');
-      start = onMedia && event.touches.length === 1 ? event.touches[0] : null;
-    }, {passive: true});
-    gallery.addEventListener('touchcancel', () => { start = null; });
-    gallery.addEventListener('touchend', event => {
-      if (!start) return;
-      const dx = event.changedTouches[0].clientX - start.clientX;
-      const dy = event.changedTouches[0].clientY - start.clientY;
-      start = null;
-      if (Math.abs(dx) < Math.max(44, Math.abs(dy) * 1.5)) return;
-      if (event.cancelable) event.preventDefault();
-      selectProject(dx < 0 ? 1 : -1);
-    });
+    onSwipe(gallery, selectProject, target =>
+      target.closest('.project-media figure, .project-media > img') && !target.closest('button')
+    );
   });
 
   programs.addEventListener('click', event => {

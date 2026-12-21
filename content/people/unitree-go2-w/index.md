@@ -24,4 +24,4 @@ card_interests:
 projects_note: Projects will be added soon.
 ---
 
-Unitree Go2-W is the lab's teammate who refuses to choose between walking and rolling. Its wheel-legged design helps us explore hybrid locomotion, terrain adaptation, autonomous navigation, and fast, robust mobility across mixed environments.
+The Unitree Go2-W combines wheels and legs. We use it to study how a robot can switch between rolling and walking as the terrain changes, balancing speed and stability during autonomous navigation.
