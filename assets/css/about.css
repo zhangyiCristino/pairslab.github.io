@@ -31,6 +31,31 @@
 .about-columns figure { margin: 0; }
 .about-columns figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .about-intro figure img { aspect-ratio: 1.45; }
+.about-tour { position: relative; display: block; }
+.about-tour-link {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  color: white;
+  background: var(--navy-2);
+  font-size: clamp(.86rem, 3.6vw, 1rem);
+  line-height: 1.3;
+  font-weight: 600;
+}
+.about-tour:is(:hover, :focus-visible) .about-tour-link { background: var(--blue-hover); }
+.about-tour-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin-top: 4px;
+}
+.about-tour-details a { font-weight: 600; }
 .about-columns figcaption { margin-top: 12px; font-size: .88rem; line-height: 1.55; color: var(--body); }
 .about-columns figcaption a { white-space: nowrap; }
 .about-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 24px; }

@@ -6,7 +6,7 @@ Add videos to the appropriate Research card in `data/research_topics.yaml`. The 
 
 To feature just one recording on the homepage, set `featured_demo` in `data/home_hero.yaml` to the original filename without its extension. For example, `palm-progress` selects PALM for both the Manipulation preview and **Full demo**. Removing the field restores rotation. The Research page always lists all projects.
 
-All four directions use a 16:9 preview beside the text on wide screens and above it on phones. For split-screen previews, viewers can enlarge either panel or select **Both** to see the complete comparison at the same playback position. **Full demo** opens the original recording.
+Each research direction uses a full-bleed video background. **Full demo** opens the original recording. For a split-screen edit, the dialog also offers each preview panel and **Both**. Switching between these three views keeps the same playback position. **Original** returns to the uncropped recording.
 
 1. Put the recording in `static/media/research/demos/` with a unique filename. Use a browser-compatible format such as H.264 MP4.
 2. Under the matching direction, set the card's `demo` to a path like `media/research/demos/new-recording.mp4`. For multiple recordings use a `demos` list with one `src` per entry. Each entry can have its own `poster`, `preview` and short `label`.
@@ -16,7 +16,7 @@ The player uses an optional `preview` or plays up to 12 seconds of the original.
 
 For an optional custom edit of `new-recording.mp4`, provide both `static/media/home/new-recording.mp4` and `static/images/hero/new-recording.jpg`. The homepage prefers that pair. You can add an accessible description and one or two panel captions to `data/home_demos.yaml` keyed by `new-recording`. If you replace the original, regenerate or remove the matching pair.
 
-For an edited clip with two captions, set `initial_view` to `left`, `right` or `both` to enable the view buttons. Omit it to keep the whole recording in view. Use `split` for the fraction of the frame occupied by the left panel (default 0.5) and `focus_y` for the vertical crop position (default 50%). For plots with narrow panels, `keep_axes: true` preserves their full height.
+To enable comparisons for a two-caption edit, set `split` to the fraction of the edited frame occupied by the left panel. Use `0.5` for equal halves. If the edit starts partway through the original, set `preview_start` to that time in seconds. Both settings should match the edits in `scripts/build-home-demos.sh`. Omit `split` for recordings without separate views.
 
 Run `./scripts/build-home-demos.sh` with FFmpeg and libx264 to reproduce the existing edits. The crop coordinates are specific to those recordings. The regular Hugo build requires no video processing.
 

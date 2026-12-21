@@ -115,6 +115,8 @@
     const toggle = heroSlider.querySelector("[data-hero-toggle]");
     const dialog = heroSlider.querySelector("dialog");
     const player = dialog.querySelector("video");
+    const views = dialog.querySelector(".demo-views");
+    let activeDemo;
     const prefersStill = () => reducedMotion.matches || !!navigator.connection?.saveData;
     let paused = prefersStill();
     let currentIndex = 0;
@@ -126,16 +128,6 @@
       const demos = [...slide.querySelectorAll("template[data-demo]")];
       if (!demos.length) return null;
       const video = slide.querySelector("[data-hero-video]");
-      const caption = slide.querySelector("[data-demo-caption]");
-      const watch = slide.querySelector("[data-full-demo]");
-      // Reframe the playing clip without seeking or starting a second decoder.
-      caption.addEventListener("click", (event) => {
-        const selected = event.target.closest("[data-view]");
-        if (!selected) return;
-        caption.querySelectorAll("[data-view]").forEach((button) => {
-          button.setAttribute("aria-pressed", String(button === selected));
-        });
-      });
       let remaining = [];
       let last;
       return () => {
@@ -150,19 +142,14 @@
         delete video.dataset.previewEnded;
         video.dataset.src = demo.dataset.preview;
         video.toggleAttribute("data-untrimmed", demo.hasAttribute("data-untrimmed"));
-        video.toggleAttribute("data-camera", demo.hasAttribute("data-camera"));
-        video.toggleAttribute("data-plot", demo.hasAttribute("data-plot"));
-        video.style.setProperty("--split", demo.dataset.split || "0.5");
-        video.style.setProperty("--focus-y", demo.dataset.focusY || "50%");
+        video.toggleAttribute("data-split", demo.hasAttribute("data-split"));
         video.poster = demo.dataset.poster;
         video.setAttribute("aria-label", demo.dataset.label);
         if (video.hasAttribute("src")) {
           video.removeAttribute("src");
           video.load();
         }
-        watch.dataset.fullDemo = demo.dataset.demo;
-        watch.dataset.caption = demo.dataset.caption;
-        caption.replaceChildren(demo.content.cloneNode(true));
+        activeDemo = demo.dataset;
       };
     });
 
@@ -276,17 +263,57 @@
       });
     });
 
+    // The edited comparisons can show two panels from a much larger original.
+    // Only change files when crossing between the original and the preview.
+    let seekTo = 0;
+    const framePanel = () => {
+      const { view } = player.dataset;
+      if (!player.videoHeight || (view !== "left" && view !== "right")) return;
+      const split = Number(activeDemo.split);
+      const fraction = view === "left" ? split : 1 - split;
+      player.style.setProperty("--panel-ratio", fraction * player.videoWidth / player.videoHeight);
+    };
+    player.addEventListener("loadedmetadata", () => {
+      if (seekTo > 0 && seekTo < player.duration) player.currentTime = seekTo;
+      framePanel();
+    });
+    const selectView = (view) => {
+      const previous = player.dataset.view;
+      const full = view === "full";
+      player.dataset.view = view;
+      views.querySelectorAll("[data-view]").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.view === view));
+      });
+      if (previous && full === (previous === "full")) {
+        framePanel();
+        return;
+      }
+      const play = !previous || !player.paused || player.ended;
+      const offset = Number(activeDemo.start || 0);
+      seekTo = previous ? player.currentTime + (full ? offset : -offset) : 0;
+      player.src = full ? activeDemo.demo : activeDemo.preview;
+      if (play) player.play().catch(() => {}); // Native controls remain available.
+    };
+    views.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (button) selectView(button.dataset.view);
+    });
     heroSlider.querySelectorAll("[data-full-demo]").forEach((button) => {
       button.addEventListener("click", () => {
         const slide = slides[currentIndex];
-        dialog.querySelector("h2").textContent = [slide.getAttribute("aria-label"), button.dataset.caption].filter(Boolean).join(" · ");
-        player.src = button.dataset.fullDemo;
+        dialog.querySelector("h2").textContent = [slide.getAttribute("aria-label"), activeDemo.caption].filter(Boolean).join(" · ");
+        views.hidden = !activeDemo.left;
+        if (!views.hidden) {
+          views.querySelector('[data-view="left"]').textContent = activeDemo.left;
+          views.querySelector('[data-view="right"]').textContent = activeDemo.right;
+        }
         dialog.showModal();
         updatePlayback();
-        player.play().catch(() => {}); // Native controls remain available.
+        selectView("full");
       });
     });
     dialog.addEventListener("close", () => {
+      delete player.dataset.view;
       player.removeAttribute("src");
       player.load();
       updatePlayback();

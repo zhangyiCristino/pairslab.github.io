@@ -370,7 +370,7 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
-/* Keep a stable stage as the slides crossfade. */
+/* Keep a stable stage while the photo and video backgrounds crossfade. */
 .hero-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -431,7 +431,8 @@ button {
   color: var(--navy);
 }
 
-.hero-campus {
+.hero-campus,
+.hero-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -496,7 +497,10 @@ button {
 .hero[data-previews-paused="true"] .hero-play { display: block; }
 
 .demo-dialog {
-  width: min(94vw, 1240px);
+  --dialog-width: min(94vw, 1240px);
+  width: var(--dialog-width);
+  max-width: 94vw;
+  max-height: 96dvh;
   padding: 0;
   margin: auto;
   background: var(--navy-2);
@@ -506,7 +510,44 @@ button {
 }
 
 .demo-dialog::backdrop { background: rgba(0, 15, 33, .84); }
-.demo-dialog video { width: 100%; max-height: calc(90dvh - 56px); }
+.demo-screen {
+  /* Reserve room for the title bar and the optional comparison controls. */
+  --screen-height: min(var(--dialog-width) * 9 / 16, 94dvh - 54px - var(--views-height, 0px));
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  height: var(--screen-height);
+  background: #020810;
+}
+.demo-dialog:has(.demo-views:not([hidden])) .demo-screen { --views-height: 64px; }
+.demo-screen video { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+/* Size the player to a whole panel, including plot axes and native controls. */
+.demo-screen video:is([data-view="left"], [data-view="right"]) {
+  width: min(100%, var(--screen-height) * var(--panel-ratio, 1));
+  height: auto;
+  aspect-ratio: var(--panel-ratio, 1);
+  object-fit: cover;
+  object-position: left center;
+}
+.demo-screen video[data-view="right"] { object-position: right center; }
+.demo-views:not([hidden]), .demo-views > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.demo-views { padding: 10px 8px; font-size: .92rem; }
+.demo-views > div { border-left: 1px solid #ffffff45; margin-left: 10px; padding-left: 14px; }
+.demo-views span { color: #c4dcf4; margin-right: 8px; }
+.demo-views button { min-height: 40px; padding: 4px 14px; border-radius: 4px; font-weight: 550; }
+.demo-views button[aria-pressed="true"] { background: white; color: var(--navy); }
+.demo-dialog :focus-visible { outline-color: white; }
+@media (max-width: 620px) {
+  .demo-views { font-size: clamp(.72rem, 3.25vw, .86rem); }
+  .demo-views > div { padding-left: 4px; margin-left: 0; }
+  .demo-views span { display: none; }
+  .demo-views button { padding-inline: 1.4vw; line-height: 1.2; }
+}
 .demo-dialog-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 20px; }
 .demo-dialog-bar h2 { font-size: clamp(.94rem, 3vw, 1.1rem); line-height: 1.3; margin: 0; }
 .demo-dialog-bar button { width: 44px; height: 44px; font-size: 1.65rem; }

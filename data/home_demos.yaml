@@ -3,26 +3,25 @@ guide-navigation:
   label: A four-legged robot walks around people on a lawn.
   captions: [Outdoor navigation]
 radarocc-snow:
-  initial_view: left
+  split: 0.5
   label: A snowy highway beside a 3D occupancy map with the vehicle ahead marked in red.
   captions: [Camera, Radar occupancy]
 hidden-gems-scene-flow:
-  initial_view: left
+  split: 0.5
   label: A street scene and the estimated motion of individual radar points.
   captions: [Camera, Scene flow]
 hidden-gems-motion-seg:
-  initial_view: left
+  split: 0.5
   label: Radar points over a road scene and a top view separating moving and stationary objects.
   captions: [Camera, Motion segments]
 hidden-gems-ego-motion:
-  initial_view: right
   split: 0.45
-  keep_axes: true
+  preview_start: 2
   label: An estimated driving trajectory alongside the motion of radar points.
   captions: [Trajectory, Scene flow]
 firenav:
-  initial_view: right
   split: 0.51
+  preview_start: 2
   label: A robot navigates a simulated warehouse with a heat source visible in the thermal view.
   captions: [Camera, Thermal view]
 
@@ -37,33 +36,31 @@ single-arm-block-stacking:
   captions: [Block stacking]
 
 wrist-semg-collection:
-  initial_view: left
   split: 0.477
+  preview_start: 4
   label: Hand gestures alongside electrical signals recorded from muscles at the wrist.
   captions: [Gestures, Muscle signals]
 m4human-capture:
-  initial_view: right
-  focus_y: 67%
+  split: 0.5
   label: A person walks in a motion capture studio beside the same view with a body mesh overlay.
   captions: [Camera, Body mesh]
 thermohands-conditions:
-  initial_view: right
   split: 0.501
   label: Colored hand keypoints over visible light and thermal views of a kitchen task.
   captions: [Camera, Thermal view]
 
 seeking-physics:
-  initial_view: both
+  split: 0.5
   label: Two generated views of a tennis ball on water compare a baseline model with physics guidance.
   captions: [Baseline, Physics guidance]
 radargen:
   label: Two forward camera views alongside a bird’s-eye view of the generated radar points.
   captions: [Front views, Radar points]
 tactile-real-to-sim:
-  initial_view: right
+  split: 0.5
   label: A gripper interacts with a plush object beside its simulated counterpart.
   captions: [Real grasp, Simulation]
 scene-real-to-sim:
-  initial_view: right
+  split: 0.5
   label: Real fruit and tableware beside a simulated robot moving fruit onto a plate.
   captions: [Real scene, Simulation]

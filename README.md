@@ -13,7 +13,12 @@ https://pairslab.github.io/
 Hugo Extended 0.135 or newer is recommended. The repository includes a local
 Hugo binary under `.tools/`, but that directory is intentionally not committed.
 
+Run the tour preparation step once after checkout and whenever the ZIP changes.
+It uses `unzip` to extract the standalone page linked from About. The original
+ZIP remains available for offline use.
+
 ```bash
+sh scripts/prepare-campus-tour.sh
 ./.tools/hugo server --disableFastRender
 ```
 
@@ -47,6 +52,7 @@ logos, icons, or core brand colours.
 ## Production build
 
 ```bash
+sh scripts/prepare-campus-tour.sh
 ./.tools/hugo --gc --minify
 ```
 

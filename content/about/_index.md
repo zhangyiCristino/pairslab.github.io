@@ -5,6 +5,7 @@ campus:
   image: images/hero/hkustgz-core-sunset.jpg
   alt: A curved walkway between campus buildings at sunset.
   caption: The Hong Kong University of Science and Technology (Guangzhou)
+  tour: media/hkust-gz-lab-hd
 research_intro: How can a robot navigate through smoke or recover when an object slips from its grasp? We study these problems in simulation and on real robots. We also use radar and wearable sensors to measure how people move and apply force.
 field_story:
   page: /news/rrc-finals-2026

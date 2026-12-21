@@ -17,48 +17,36 @@
         <div class="hero-slide{{ if $slide.direction }} hero-research{{ end }}{{ if not $index }} is-active{{ end }}" data-hero-slide role="group" aria-roledescription="slide" aria-label="{{ .name }}"{{ if $index }} inert aria-hidden="true"{{ end }}>
           {{ if $slide.direction }}
             {{ $demos := partial "home-demos.html" $slide }}
-            <div class="hero-copy">
-              <span class="feature-label">Research spotlight</span>
-              <h2>{{ .title }}</h2>
-              <p class="hero-lede">{{ .lede }}</p>
-              <div class="hero-actions">
-                <a class="button button-primary" href="{{ printf "research/#%s" .direction | relURL }}" aria-label="Explore {{ .title }}">Explore direction <span aria-hidden="true">↗</span></a>
+            {{ if $demos }}
+              {{ range $demos }}
+                <template data-demo="{{ .original | relURL }}" data-preview="{{ .preview | relURL }}"
+                  data-poster="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}"
+                  data-label="{{ .label }}" data-caption="{{ delimit .captions " / " }}"
+                  {{ if gt (len .captions) 1 }}data-split="{{ .split }}"{{ end }}
+                  {{ if and .split (eq (len .captions) 2) }}data-left="{{ index .captions 0 }}" data-right="{{ index .captions 1 }}"{{ end }}
+                  {{ with .start }}data-start="{{ . }}"{{ end }}
+                  {{ if eq .original .preview }}data-untrimmed{{ end }}></template>
+              {{ end }}
+              <video class="hero-backdrop" data-hero-video muted playsinline preload="none"></video>
+            {{ else }}
+              <img class="hero-backdrop" src="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}" alt="">
+            {{ end }}
+            <div class="hero-shell">
+              <div class="hero-copy">
+                <span class="feature-label">Research spotlight</span>
+                <h2>{{ .title }}</h2>
+                <p class="hero-lede">{{ .lede }}</p>
+                <div class="hero-actions">
+                  <a class="button button-primary" href="{{ printf "research/#%s" .direction | relURL }}" aria-label="Explore {{ .title }}">Explore direction <span aria-hidden="true">↗</span></a>
+                  {{ if $demos }}
+                    <button type="button" class="button button-ghost demo-watch" data-full-demo aria-haspopup="dialog" aria-label="Watch full demo for {{ .title }}">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg>
+                      Full demo
+                    </button>
+                  {{ end }}
+                </div>
               </div>
             </div>
-            <figure class="hero-demo">
-              {{ if $demos }}
-                {{ range $demo := $demos }}
-                  <template data-demo="{{ .original | relURL }}" data-preview="{{ .preview | relURL }}"
-                    data-poster="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}"
-                    data-label="{{ .label }}" data-caption="{{ delimit .captions " / " }}"
-                    {{ with .framing.split }}data-split="{{ . }}"{{ end }}
-                    {{ with .framing.focusY }}data-focus-y="{{ . }}"{{ end }}
-                    {{ if .framing.camera }}data-camera{{ end }}
-                    {{ if .framing.axes }}data-plot{{ end }}
-                    {{ if eq .original .preview }}data-untrimmed{{ end }}>
-                    {{ if and .framing.view (eq (len .captions) 2) }}
-                      <div class="demo-views" role="group" aria-label="Choose a video view">
-                        {{ range $i, $view := slice "left" "right" "both" }}
-                          <button type="button" data-view="{{ $view }}" aria-pressed="{{ eq $demo.framing.view $view }}">{{ if eq $view "both" }}Both{{ else }}{{ index $demo.captions $i }}{{ end }}</button>
-                        {{ end }}
-                      </div>
-                    {{ else }}
-                      <span>{{ delimit .captions " / " }}</span>
-                    {{ end }}
-                  </template>
-                {{ end }}
-                <div class="demo-screen"><video data-hero-video muted playsinline preload="none"></video></div>
-                <figcaption>
-                  <div data-demo-caption></div>
-                  <button type="button" class="demo-watch" data-full-demo aria-haspopup="dialog" aria-label="Watch full demo for {{ .title }}">
-                    <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg>
-                    Full demo
-                  </button>
-                </figcaption>
-              {{ else }}
-                <div class="demo-screen"><img src="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}" alt=""></div>
-              {{ end }}
-            </figure>
           {{ else }}
             <div class="hero-shell hero-intro">
               <span class="feature-label">PAIRS Lab · HKUST(GZ)</span>
@@ -108,7 +96,18 @@
         <h2 id="full-demo-title"></h2>
         <form method="dialog"><button type="submit" aria-label="Close video" autofocus>×</button></form>
       </div>
-      <video controls muted playsinline preload="none"></video>
+      <div class="demo-screen">
+        <video controls muted playsinline preload="metadata" aria-labelledby="full-demo-title"></video>
+      </div>
+      <div class="demo-views" role="group" aria-label="Video view" hidden>
+        <button type="button" data-view="full" aria-pressed="true">Original</button>
+        <div role="group" aria-label="Preview views">
+          <span aria-hidden="true">Preview</span>
+          <button type="button" data-view="left" aria-pressed="false"></button>
+          <button type="button" data-view="right" aria-pressed="false"></button>
+          <button type="button" data-view="both" aria-pressed="false">Both</button>
+        </div>
+      </div>
     </dialog>
   </section>
 

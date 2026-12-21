@@ -11,9 +11,34 @@
         </div>
       </div>
       {{ with .Params.campus }}
+        {{ $campusImage := partial "image-url.html" (dict "src" .image "width" 1440) }}
+        {{ $tour := printf "%s.html" .tour }}
+        {{ $archive := printf "%s.zip" .tour }}
         <figure>
-          <img src="{{ partial "image-url.html" (dict "src" .image "width" 1440) }}" alt="{{ .alt }}" fetchpriority="high">
-          <figcaption>{{ .caption }}</figcaption>
+          {{ if fileExists (path.Join "static" $tour) }}
+            <a class="about-tour" href="{{ $tour | relURL }}?lang=en" target="_blank" rel="noopener">
+              <img src="{{ $campusImage }}" alt="{{ .alt }}" fetchpriority="high">
+              <span class="about-tour-link">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10"/>
+                </svg>
+                Explore campus &amp; labs in 3D <span aria-hidden="true">↗</span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </span>
+            </a>
+          {{ else }}
+            {{ warnf "Run sh scripts/prepare-campus-tour.sh to enable the online tour on About" }}
+            <img src="{{ $campusImage }}" alt="{{ .alt }}" fetchpriority="high">
+          {{ end }}
+          <figcaption>
+            {{ .caption }}
+            <div class="about-tour-details">
+              Room layouts are approximate.
+              {{ with os.Stat (path.Join "static" $archive) }}
+                <a href="{{ $archive | relURL }}" download>Download tour (ZIP, {{ printf "%.1f" (div (float .Size) 1000000) }} MB) <span aria-hidden="true">↓</span></a>
+              {{ end }}
+            </div>
+          </figcaption>
         </figure>
       {{ end }}
     </div>

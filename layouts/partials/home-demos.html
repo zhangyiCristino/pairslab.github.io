@@ -21,7 +21,8 @@
     {{- $image := $clip.poster | default $topic.poster | default $.image -}}
     {{- $label := $clip.label | default $topic.media_label | default "Research demo" -}}
     {{- $captions := slice $label -}}
-    {{- $framing := dict -}}
+    {{- $split := 0 -}}
+    {{- $start := 0 -}}
     {{- /* A matching homepage edit is optional. New uploads work without one. */ -}}
     {{- $edited := printf "media/home/%s.mp4" $stem -}}
     {{- $still := printf "images/hero/%s.jpg" $stem -}}
@@ -31,10 +32,11 @@
       {{- with index site.Data.home_demos $stem -}}
         {{- $label = .label -}}
         {{- $captions = .captions -}}
-        {{- $framing = dict "view" .initial_view "split" .split "axes" .keep_axes "camera" $topic.focus_camera "focusY" .focus_y -}}
+        {{- $split = .split -}}
+        {{- $start = .preview_start -}}
       {{- end -}}
     {{- end -}}
-    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions "framing" $framing) -}}
+    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions "split" $split "start" $start) -}}
   {{- end -}}
 {{- end -}}
 {{- return $options -}}
