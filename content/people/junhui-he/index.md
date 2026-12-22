@@ -1,6 +1,6 @@
 ---
 title: Junhui He
-description: Junhui He is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Junhui He is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 100
 role: MPhil Student
@@ -23,4 +23,4 @@ card_interests:
   - Robot Manipulation
 ---
 
-Junhui He is an MPhil Student at PAIRS Lab, The Hong Kong University of Science and Technology (Guangzhou). His research interests include world models and robot manipulation.
+Junhui He is an MPhil student at PAIRS Lab, The Hong Kong University of Science and Technology (Guangzhou). His research interests include world models and robot manipulation.

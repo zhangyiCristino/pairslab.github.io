@@ -41,6 +41,8 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Extract the standalone campus tour
+        run: sh scripts/prepare-campus-tour.sh
       - name: Build with Hugo
         env:
           HUGO_ENVIRONMENT: production

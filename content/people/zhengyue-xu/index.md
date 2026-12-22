@@ -1,6 +1,6 @@
 ---
 title: Zhengyue Xu
-description: Zhengyue Xu is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Zhengyue Xu is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 20
 role: MPhil Student
@@ -23,4 +23,4 @@ card_interests:
   - World Models
 ---
 
-Zhengyue Xu is currently pursuing his MPhil degree at The Hong Kong University of Science and Technology (Guangzhou). He is also an MPhil Student at PAIRS Lab, HKUST(GZ). His research interests include robot learning, world models, autonomous driving, and multimodal artificial intelligence.
+Zhengyue Xu is an MPhil student at PAIRS Lab, HKUST(GZ). His research interests include robot learning, world models, autonomous driving, and multimodal artificial intelligence.

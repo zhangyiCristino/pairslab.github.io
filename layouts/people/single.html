@@ -4,6 +4,13 @@
   {{ $imagePosition := .Params.card_image_position | default "center top" }}
   {{ $capabilitiesTitle := .Params.capabilities_title | default "Abilities" }}
   <section class="member-simple-profile{{ if eq .Params.group "infra" }} is-infrastructure{{ end }}">
+    <div class="section-shell">
+      {{ if in (slice "robot" "infra") .Params.group }}
+        <a class="directory-back" href="{{ "people/#machines" | relURL }}">← Robots &amp; Infrastructure</a>
+      {{ else }}
+        <a class="directory-back" href="{{ "people/" | relURL }}">← Member directory</a>
+      {{ end }}
+    </div>
     <div class="section-shell member-simple-grid">
       <aside class="member-simple-identity">
         <div class="member-simple-photo">
@@ -27,7 +34,7 @@
         {{ else }}
           {{ with .Params.research_interests }}
             <section class="member-simple-interests">
-              <h2>Interests</h2>
+              <h2>Research Interests</h2>
               <ul>
                 {{ range . }}<li>{{ .title }}</li>{{ end }}
               </ul>

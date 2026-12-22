@@ -1,6 +1,6 @@
 ---
 title: Lingkai Zhang
-description: Lingkai Zhang is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Lingkai Zhang is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 10
 role: MPhil Student
@@ -20,4 +20,4 @@ card_interests:
   - World models
 ---
 
-Lingkai Zhang is currently pursuing an MPhil degree at The Hong Kong University of Science and Technology (Guangzhou). He received his bachelor's degree in Electronic Information Engineering with First-Class Honours. He is an MPhil Student at PAIRS Lab, with research interests in long-term robot memory, world models, embodied intelligence, and multimodal perception.
+Lingkai Zhang is an MPhil student at PAIRS Lab, HKUST(GZ). He received his bachelor's degree in Electronic Information Engineering with First-Class Honours. His research interests include long-term robot memory, world models, embodied intelligence, and multimodal perception.

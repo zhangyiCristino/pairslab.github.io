@@ -30,13 +30,16 @@
       {{ $companionStyle := . | minify | fingerprint }}
       <link rel="stylesheet" href="{{ $companionStyle.RelPermalink }}">
     {{ end }}
-    {{ if eq .Section "research" }}
-      {{ range slice "fonts/newsreader-latin.woff2" "fonts/dm-sans-latin.woff2" }}
-        <link rel="preload" href="{{ . | relURL }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ "fonts/newsreader-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ "fonts/inter-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+    {{ if in (slice "about" "research") .Section }}
+      {{ with resources.Get (printf "css/%s.css" .Section) }}
+        {{ $sectionStyle := . | minify | fingerprint }}
+        <link rel="stylesheet" href="{{ $sectionStyle.RelPermalink }}">
       {{ end }}
-      {{ $researchStyle := resources.Get "css/research.css" | minify | fingerprint }}
-      <link rel="stylesheet" href="{{ $researchStyle.RelPermalink }}">
     {{ end }}
+    {{ $editorial := resources.Get "css/editorial.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $editorial.RelPermalink }}">
     <script>
       (function () {
         document.documentElement.classList.add("js");

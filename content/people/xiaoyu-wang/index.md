@@ -1,6 +1,6 @@
 ---
 title: Xiaoyu Wang
-description: Xiaoyu Wang is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Xiaoyu Wang is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 100
 role: MPhil Student
@@ -18,4 +18,4 @@ card_interests:
   - Long-horizon robotic tasks
 ---
 
-Xiaoyu Wang is currently pursuing an MPhil degree in Robotics Engineering at The Hong Kong University of Science and Technology (Guangzhou), and is a member of PAIRS Lab. Her research interests include multimodal large language models and long-horizon robotic tasks.
+Xiaoyu Wang is an MPhil student in Robotics Engineering at HKUST(GZ) and a member of PAIRS Lab. Her research interests include multimodal large language models and long-horizon robotic tasks.

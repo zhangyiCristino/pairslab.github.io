@@ -7,7 +7,6 @@ const MAX_BYTES = 512 * 1024; // <= 30 MiB of response bodies, plus small header
 const MAX_AGE = 14 * 24 * 60 * 60 * 1000;
 const STORED_AT = 'x-pairs-cached-at';
 let writes = Promise.resolve();
-let generation = 0;
 const enqueue = task => (writes = writes.catch(() => {}).then(task));
 const eligible = request => {
   const url = new URL(request.url);
@@ -29,14 +28,13 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-const store = async (request, response, requestGeneration) => {
+const store = async (request, response) => {
   if (response.status !== 200 || response.type !== 'basic' || response.redirected ||
       Number(response.headers.get('content-length')) > MAX_BYTES ||
       /no-store|private/i.test(response.headers.get('cache-control') || '')) return;
   const body = await response.arrayBuffer();
   if (body.byteLength > MAX_BYTES) return;
   return enqueue(async () => {
-    if (requestGeneration !== generation) return;
     const cache = await caches.open(CACHE);
     const headers = new Headers(response.headers);
     headers.set(STORED_AT, String(Date.now()));
@@ -56,7 +54,6 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!eligible(request)) return;
-  const requestGeneration = generation;
   // Extend the event's lifetime immediately, including the later cache write.
   const result = (async () => {
     try {
@@ -64,17 +61,8 @@ self.addEventListener('fetch', event => {
       if (hit && fresh(hit)) return { response: hit };
     } catch (_) { /* Storage denial must not block the asset request. */ }
     const response = await fetch(request);
-    return { response, stored: store(request, response.clone(), requestGeneration).catch(() => {}) };
+    return { response, stored: store(request, response.clone()).catch(() => {}) };
   })();
   event.respondWith(result.then(value => value.response));
   event.waitUntil(result.then(value => value.stored).catch(() => {}));
-});
-self.addEventListener('message', event => {
-  if (event.data?.type !== 'CLEAR_ASSET_CACHE') return;
-  ++generation; // In-flight requests from before the clear cannot restore old entries.
-  event.waitUntil(enqueue(async () => {
-    const names = await caches.keys();
-    await Promise.all(names.filter(name => name.startsWith(PREFIX)).map(name => caches.delete(name)));
-  }).then(() => event.ports[0]?.postMessage({ ok: true }),
-    () => event.ports[0]?.postMessage({ ok: false })));
 });

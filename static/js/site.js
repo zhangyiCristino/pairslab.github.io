@@ -27,16 +27,148 @@
       setNavState(navToggle.getAttribute("aria-expanded") !== "true");
     });
 
-    nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => setNavState(false));
+    header.querySelectorAll("a, [data-mascot-switch]").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (nav.classList.contains("is-open")) setNavState(false);
+      });
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setNavState(false);
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setNavState(false);
+        navToggle.focus();
+      }
     });
 
     window.addEventListener("resize", () => {
       if (window.innerWidth > 920) setNavState(false);
+    });
+  }
+
+  const searchDialog = document.querySelector(".site-search");
+  if (searchDialog) {
+    const query = searchDialog.querySelector("input");
+    const results = searchDialog.querySelector(".site-results");
+    const status = searchDialog.querySelector("[role=status]");
+    let items;
+    const renderResults = () => {
+      if (!items) return;
+      const term = query.value.trim().toLowerCase();
+      const matches = items.filter(item => term
+        ? [item.title, item.group, item.alias, item.keywords].join(" ").toLowerCase().includes(term)
+        : item.group === "Directory");
+      if (term) {
+        const rank = item => {
+          const title = item.title.toLowerCase();
+          if (title === term || item.alias?.toLowerCase() === term) return 0;
+          if (title.startsWith(term)) return 1;
+          return title.includes(term) ? 2 : 3;
+        };
+        matches.sort((a, b) => rank(a) - rank(b));
+      }
+      status.textContent = term ? (matches.length ? "Search results (" + matches.length + ")" : "No matches. Try another name or title.") : "Quick links";
+      results.replaceChildren(...matches.map(item => {
+        const link = document.createElement("a");
+        link.href = item.url;
+        link.textContent = item.alias && !item.title.includes(item.alias) ? item.alias + " · " + item.title : item.title;
+        const group = document.createElement("small");
+        group.textContent = item.group;
+        link.append(group);
+        return link;
+      }));
+      results.scrollTop = 0;
+    };
+    document.querySelector(".open-search").addEventListener("click", async () => {
+      if (nav.classList.contains("is-open")) navToggle.click();
+      searchDialog.showModal();
+      query.select();
+      if (!items) {
+        status.textContent = "Loading…";
+        try {
+          const response = await fetch(searchDialog.dataset.index);
+          if (!response.ok) throw new Error();
+          items = await response.json();
+        } catch {
+          status.textContent = "Search unavailable. Close and reopen to retry.";
+          return;
+        }
+      }
+      renderResults();
+    });
+    query.addEventListener("input", renderResults);
+    query.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !event.isComposing) {
+        event.preventDefault();
+        searchDialog.close();
+      }
+      if (event.key === "Enter" && !event.isComposing) results.querySelector("a")?.click();
+    });
+    results.addEventListener("click", () => searchDialog.close());
+  }
+
+  const dialog = document.querySelector(".demo-dialog");
+  if (dialog) {
+    const player = dialog.querySelector("video");
+    const titleLink = dialog.querySelector("h2 a");
+    const views = dialog.querySelector(".demo-views");
+    let activeDemo;
+
+    // The edited comparisons can show two panels from a much larger original.
+    // Only change files when crossing between the original and the preview.
+    let seekTo = 0;
+    const framePanel = () => {
+      const { view } = player.dataset;
+      if (!player.videoHeight || (view !== "left" && view !== "right")) return;
+      const split = Number(activeDemo.dataset.split);
+      const fraction = view === "left" ? split : 1 - split;
+      player.style.setProperty("--panel-ratio", fraction * player.videoWidth / player.videoHeight);
+    };
+    player.addEventListener("loadedmetadata", () => {
+      if (seekTo > 0 && seekTo < player.duration) player.currentTime = seekTo;
+      framePanel();
+    });
+    const selectView = (view) => {
+      const previous = player.dataset.view;
+      const full = view === "full";
+      player.dataset.view = view;
+      views.querySelectorAll("[data-view]").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.view === view));
+      });
+      if (previous && full === (previous === "full")) {
+        framePanel();
+        return;
+      }
+      const play = !previous || !player.paused || player.ended;
+      const offset = Number(activeDemo.dataset.start || 0);
+      seekTo = previous ? player.currentTime + (full ? offset : -offset) : 0;
+      player.src = full ? activeDemo.href : activeDemo.dataset.preview;
+      if (play) player.play().catch(() => {}); // Native controls remain available.
+    };
+    views.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (button) selectView(button.dataset.view);
+    });
+    document.querySelectorAll("[data-full-demo]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+        event.preventDefault();
+        activeDemo = link;
+        const { credit, projectUrl, left, right } = link.dataset;
+        titleLink.querySelector("span").textContent = credit;
+        titleLink.href = projectUrl;
+        views.hidden = !left;
+        if (left) {
+          views.querySelector('[data-view="left"]').textContent = left;
+          views.querySelector('[data-view="right"]').textContent = right;
+        }
+        dialog.showModal();
+        selectView("full");
+      });
+    });
+    dialog.addEventListener("close", () => {
+      delete player.dataset.view;
+      player.removeAttribute("src");
+      player.load();
     });
   }
 
@@ -47,66 +179,25 @@
     const slides = [...heroSlider.querySelectorAll("[data-hero-slide]")];
     const choices = [...heroSlider.querySelectorAll("[data-hero-choice]")];
     const toggle = heroSlider.querySelector("[data-hero-toggle]");
-    const dialog = heroSlider.querySelector("dialog");
-    const player = dialog.querySelector("video");
     const prefersStill = () => reducedMotion.matches || !!navigator.connection?.saveData;
     let paused = prefersStill();
     let currentIndex = 0;
     let inView = true;
     let timer;
 
-    // Draw without replacement for each direction. The first thumbnail previews
-    // the first draw without loading any of the videos or full-size posters.
-    const pickDemo = slides.map((slide, index) => {
-      const demos = [...slide.querySelectorAll("template[data-demo]")];
-      if (!demos.length) return null;
-      const video = slide.querySelector("[data-hero-video]");
-      const choice = choices[index];
-      let remaining = [];
-      let last;
-      const draw = () => {
-        if (!remaining.length) remaining = [...demos];
-        const pool = remaining.length > 1 ? remaining.filter(demo => demo !== last) : remaining;
-        last = pool[Math.floor(Math.random() * pool.length)];
-        remaining.splice(remaining.indexOf(last), 1);
-        choice.querySelector("img").src = last.dataset.thumb;
-        choice.classList.toggle("is-pair", last.content.childElementCount > 1);
-        return last;
-      };
-      let first = draw();
-      return () => {
-        const demo = first || draw();
-        first = null;
-        video.pause();
-        delete video.dataset.failed;
-        delete video.dataset.loaded;
-        delete video.dataset.previewEnded;
-        video.dataset.src = demo.dataset.preview;
-        video.toggleAttribute("data-untrimmed", demo.hasAttribute("data-untrimmed"));
-        video.poster = demo.dataset.poster;
-        video.setAttribute("aria-label", demo.dataset.label);
-        if (video.hasAttribute("src")) {
-          video.removeAttribute("src");
-          video.load();
-        }
-        slide.querySelector("figcaption").replaceChildren(demo.content.cloneNode(true));
-        slide.querySelector("[data-full-demo]").dataset.fullDemo = demo.dataset.demo;
-      };
-    });
-
     // Let demos finish and hold the result. Keep keyboard focus on the current slide.
     const schedule = () => {
       clearTimeout(timer);
       const slide = slides[currentIndex];
-      if (paused || !inView || document.hidden || dialog.open || slide.querySelector(":focus-visible")) return;
+      if (paused || !inView || document.hidden || dialog.open || searchDialog?.open || slide.querySelector(":focus-visible")) return;
       const video = slide.querySelector("video");
-      const finished = video?.ended || video?.dataset.previewEnded;
+      const finished = video?.ended;
       if (video && !finished && !video.dataset.failed) return;
       timer = setTimeout(() => showSlide(currentIndex + 1), finished ? 1100 : 6500);
     };
 
     const updatePlayback = () => {
-      heroSlider.dataset.previewsPaused = String(paused || dialog.open || !inView);
+      heroSlider.dataset.previewsPaused = String(paused || dialog.open || searchDialog?.open || !inView);
       toggle.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
       document.dispatchEvent(new Event("pairs:mediachange"));
       schedule();
@@ -121,8 +212,12 @@
         slide.setAttribute("aria-hidden", String(!active));
         choices[i].setAttribute("aria-pressed", String(active));
       });
-      pickDemo[currentIndex]?.();
-      choices[currentIndex].style.removeProperty("--played");
+      const video = slides[currentIndex].querySelector("[data-hero-video]");
+      if (video) {
+        if (!video.poster) video.poster = video.dataset.poster;
+        if (video.readyState) video.currentTime = 0;
+      }
+      stage.style.setProperty("--pan", (-10 * currentIndex / (slides.length - 1)) + "%");
       updatePlayback();
     };
 
@@ -147,37 +242,37 @@
       }
     });
 
-    // Keep vertical page scrolling, pinch zoom and ordinary taps on the video.
-    let touchStart;
-    stage.addEventListener("touchstart", (event) => {
-      touchStart = event.touches.length === 1 ? event.touches[0] : null;
-    }, { passive: true });
-    stage.addEventListener("touchcancel", () => { touchStart = null; });
-    stage.addEventListener("touchend", (event) => {
-      if (!touchStart) return;
-      const dx = event.changedTouches[0].clientX - touchStart.clientX;
-      const dy = event.changedTouches[0].clientY - touchStart.clientY;
-      touchStart = null;
-      if (Math.abs(dx) < Math.max(44, Math.abs(dy) * 1.5)) return;
-      event.preventDefault();
-      step(dx < 0 ? 1 : -1);
+    // Pan over the campus with a mouse or a finger. CSS leaves vertical scrolling to the browser.
+    let drag;
+    stage.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || event.target.closest("button, a")) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      stage.setPointerCapture(drag.id);
+      stage.classList.add("is-dragging");
+      clearTimeout(timer);
+    });
+    stage.addEventListener("pointermove", (event) => {
+      if (drag?.id !== event.pointerId || reducedMotion.matches) return;
+      stage.style.setProperty("--drag", Math.max(-36, Math.min(36, (event.clientX - drag.x) * .28)) + "px");
+    });
+    stage.addEventListener("pointerup", (event) => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dx) >= Math.max(44, Math.abs(dy) * 1.5)) step(dx < 0 ? 1 : -1);
+    });
+    stage.addEventListener("lostpointercapture", (event) => {
+      if (drag?.id !== event.pointerId) return;
+      drag = null;
+      stage.classList.remove("is-dragging");
+      stage.style.removeProperty("--drag");
+      schedule();
     });
     toggle.addEventListener("click", () => {
       paused = !paused;
       updatePlayback();
     });
     heroSlider.querySelectorAll("[data-hero-video]").forEach((video) => {
-      video.addEventListener("timeupdate", () => {
-        if (slides[currentIndex].contains(video) && video.duration) {
-          const duration = video.hasAttribute("data-untrimmed") ? Math.min(12, video.duration) : video.duration;
-          choices[currentIndex].style.setProperty("--played", Math.min(100, 100 * video.currentTime / duration) + "%");
-          if (video.currentTime >= duration && duration < video.duration && !video.dataset.previewEnded) {
-            video.dataset.previewEnded = "true";
-            video.pause();
-            schedule();
-          }
-        }
-      });
       video.addEventListener("ended", schedule);
       video.addEventListener("autoplayblocked", () => {
         paused = true;
@@ -194,22 +289,12 @@
       });
     });
 
-    heroSlider.querySelectorAll("[data-full-demo]").forEach((button) => {
-      button.addEventListener("click", () => {
-        dialog.querySelector("h2").textContent = slides[currentIndex].getAttribute("aria-label");
-        player.src = button.dataset.fullDemo;
-        dialog.showModal();
-        updatePlayback();
-        player.play().catch(() => {}); // Native controls remain available.
-      });
-    });
-    dialog.addEventListener("close", () => {
-      player.removeAttribute("src");
-      player.load();
-      updatePlayback();
-    });
+    dialog.addEventListener("toggle", updatePlayback);
+    dialog.addEventListener("close", updatePlayback);
     heroSlider.addEventListener("focusin", schedule);
     heroSlider.addEventListener("focusout", () => queueMicrotask(schedule));
+    searchDialog?.addEventListener("toggle", updatePlayback);
+    searchDialog?.addEventListener("close", updatePlayback);
     document.addEventListener("visibilitychange", schedule);
     const followPreference = () => {
       paused = prefersStill();
@@ -220,7 +305,6 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
         inView = entry.intersectionRatio >= .2;
-        body.classList.toggle("hero-in-view", entry.isIntersecting);
         updatePlayback();
       }, { threshold: [0, .2] }).observe(heroSlider);
     }
@@ -254,24 +338,19 @@
     const cards = Array.from(peopleCarousel.querySelectorAll("[data-people-card]"));
     const details = Array.from(peopleCarousel.querySelectorAll("[data-people-detail]"));
     const dots = Array.from(peopleCarousel.querySelectorAll("[data-people-dot]"));
-    const filters = Array.from(peopleCarousel.closest(".people-original-panel")?.querySelectorAll("[data-people-filter]") || []);
+    const panel = peopleCarousel.closest(".people-original-panel");
     const previous = peopleCarousel.querySelector("[data-people-prev]");
     const next = peopleCarousel.querySelector("[data-people-next]");
-    const search = peopleCarousel.closest(".people-original-panel")?.querySelector("[data-member-search]");
-    let activeGroup = "all";
+    const search = panel?.querySelector("[data-member-search]");
+    let visibleIndexes = cards.map((_, index) => index);
     let activeIndex = 0;
     let rotationIndex = 0;
     let touchStartX = null;
 
-    const getVisibleIndexes = () => cards.reduce((indexes, card, index) => {
-      if (activeGroup === "all" || card.dataset.group === activeGroup) indexes.push(index);
-      return indexes;
-    }, []);
-
     const wrapIndex = (index, length) => (index + length) % length;
 
     const renderPeopleCarousel = () => {
-      const visibleIndexes = getVisibleIndexes();
+      if (peopleCarousel.hidden) return;
       const visibleCount = visibleIndexes.length;
       if (!visibleCount) return;
 
@@ -287,22 +366,15 @@
       cards.forEach((card, cardIndex) => {
         const visiblePosition = visibleIndexes.indexOf(cardIndex);
         const isVisible = visiblePosition !== -1;
-        card.hidden = !isVisible;
-
-        if (!isVisible) {
-          details[cardIndex].hidden = true;
-          dots[cardIndex].hidden = true;
-          return;
-        }
-
         const isActive = visiblePosition === activeIndex;
-        card.style.setProperty("--album-slot", `${visiblePosition * angleStep}deg`);
+        card.hidden = !isVisible;
+        if (isVisible) card.style.setProperty("--album-slot", `${visiblePosition * angleStep}deg`);
         card.classList.toggle("is-active", isActive);
         card.setAttribute("aria-pressed", String(isActive));
         card.tabIndex = isActive ? 0 : -1;
 
         details[cardIndex].hidden = !isActive;
-        dots[cardIndex].hidden = false;
+        dots[cardIndex].hidden = !isVisible;
         dots[cardIndex].classList.toggle("is-active", isActive);
         dots[cardIndex].setAttribute("aria-current", isActive ? "true" : "false");
       });
@@ -313,7 +385,7 @@
     };
 
     const selectRelative = (offset) => {
-      const visibleCount = getVisibleIndexes().length;
+      const visibleCount = visibleIndexes.length;
       if (visibleCount < 2) return;
       activeIndex = wrapIndex(activeIndex + offset, visibleCount);
       rotationIndex += offset;
@@ -321,7 +393,7 @@
     };
 
     const selectPosition = (position) => {
-      const count = getVisibleIndexes().length;
+      const count = visibleIndexes.length;
       let offset = position - activeIndex;
       if (offset > count / 2) offset -= count;
       if (offset < -count / 2) offset += count;
@@ -332,16 +404,20 @@
       const input = search.querySelector("[data-member-search-input]");
       const popup = search.querySelector("[data-member-search-popup]");
       const results = search.querySelector("[data-member-search-results]");
-      const empty = search.querySelector("[data-member-search-empty]");
-      const status = search.querySelector("[data-member-search-status]");
+      const toolbar = panel.querySelector("[data-member-tools]");
+      const roleFilter = toolbar.querySelector("[data-member-role]");
+      const views = toolbar.querySelectorAll("[data-member-view]");
+      const count = toolbar.querySelector("[data-member-count]");
+      const grid = panel.querySelector("[data-member-grid]");
+      const empty = panel.querySelector("[data-member-empty]");
+      let gridView = toolbar.querySelector('[data-member-view="grid"]').getAttribute("aria-pressed") === "true";
       const normalizeName = (value) => value.normalize("NFKD").toLowerCase()
         .replace(/[\u0300-\u036f]/g, "").replace(/[\s\p{P}]+/gu, "");
-      const members = cards.map((card, index) => {
-        const name = card.querySelector(".people-carousel-card-name").textContent.trim();
-        const role = details[index].querySelector(".people-carousel-role, .people-carousel-director-title span")?.textContent.replace(/:$/, "").trim() || "";
-        return { name, role, index, keys: [normalizeName(name), normalizeName(name.split(/\s+/).reverse().join(" "))] };
+      const members = Array.from(grid.children, (tile, index) => {
+        const name = tile.querySelector("h2").textContent.trim();
+        const keys = [normalizeName(name), normalizeName(name.split(/\s+/).reverse().join(" "))];
+        return { tile, index, name, role: tile.dataset.role, keys };
       });
-      let matches = [];
       let highlighted = -1;
 
       const closeSearch = () => {
@@ -365,26 +441,60 @@
         }
       };
 
+      const showMembers = () => {
+        closeSearch();
+        const total = visibleIndexes.length;
+        count.textContent = `${total} ${total === 1 ? "member" : "members"}`;
+        empty.hidden = total > 0;
+        grid.hidden = !gridView || !total;
+        peopleCarousel.hidden = gridView || !total;
+        peopleCarousel.classList.toggle("is-single", total === 1);
+        renderPeopleCarousel();
+      };
+
+      const filterMembers = (selected = visibleIndexes[activeIndex]) => {
+        const query = normalizeName(input.value);
+        visibleIndexes = [];
+        for (const { tile, index, role, keys } of members) {
+          const matchesRole = !roleFilter.value || roleFilter.value === role;
+          tile.hidden = !matchesRole || !keys.some((key) => key.includes(query));
+          if (!tile.hidden) visibleIndexes.push(index);
+        }
+        activeIndex = Math.max(0, visibleIndexes.indexOf(selected));
+        rotationIndex = activeIndex;
+        showMembers();
+      };
+
+      views.forEach((button) => button.addEventListener("click", () => {
+        gridView = button.dataset.memberView === "grid";
+        views.forEach((view) => view.setAttribute("aria-pressed", String(view === button)));
+        showMembers();
+      }));
+      roleFilter.addEventListener("change", () => filterMembers());
+      panel.querySelector("[data-member-reset]").addEventListener("click", () => {
+        input.value = "";
+        roleFilter.value = "";
+        input.focus();
+        filterMembers();
+      });
+
       const chooseMember = (member) => {
-        const position = getVisibleIndexes().indexOf(member.index);
-        if (position === -1) return;
-        selectPosition(position);
         input.value = member.name;
         input.focus();
-        closeSearch();
-        status.textContent = `Showing ${member.name}${member.role ? `, ${member.role}` : ""}.`;
+        filterMembers(member.index);
+        if (gridView) member.tile.focus();
       };
 
       const openSearch = () => {
-        const query = normalizeName(input.value);
-        matches = members.filter((member) => member.keys.some((key) => key.includes(query)));
+        if (!visibleIndexes.length) return;
         results.replaceChildren();
-        matches.forEach((member) => {
+        visibleIndexes.forEach((index) => {
+          const member = members[index];
           const option = document.createElement("div");
           option.id = `member-search-option-${member.index}`;
           option.className = "people-member-search-option";
           option.setAttribute("role", "option");
-          option.setAttribute("aria-selected", String(member.index === getVisibleIndexes()[activeIndex]));
+          option.setAttribute("aria-selected", String(member.index === visibleIndexes[activeIndex]));
           const name = document.createElement("span");
           name.textContent = member.name;
           option.append(name);
@@ -400,31 +510,34 @@
         });
         popup.hidden = false;
         popup.scrollTop = 0;
-        empty.hidden = matches.length > 0;
         input.setAttribute("aria-expanded", "true");
         highlightResult(-1);
-        status.textContent = `${matches.length} matching members.`;
       };
 
-      input.addEventListener("focus", openSearch);
-      input.addEventListener("click", () => { if (popup.hidden) openSearch(); });
-      input.addEventListener("input", openSearch);
+      input.addEventListener("focus", () => { if (!gridView) openSearch(); });
+      input.addEventListener("click", () => { if (!gridView && popup.hidden) openSearch(); });
+      input.addEventListener("input", () => {
+        filterMembers();
+        if (!gridView) openSearch();
+      });
       input.addEventListener("keydown", (event) => {
         if (event.isComposing) return;
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !popup.hidden) {
           event.preventDefault();
           closeSearch();
         } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (popup.hidden) openSearch();
-          if (!matches.length) return;
+          if (!visibleIndexes.length) return;
           const index = highlighted < 0
-            ? (event.key === "ArrowDown" ? 0 : matches.length - 1)
-            : wrapIndex(highlighted + (event.key === "ArrowDown" ? 1 : -1), matches.length);
+            ? (event.key === "ArrowDown" ? 0 : visibleIndexes.length - 1)
+            : wrapIndex(highlighted + (event.key === "ArrowDown" ? 1 : -1), visibleIndexes.length);
           highlightResult(index);
-        } else if (event.key === "Enter" && !popup.hidden && matches.length) {
+        } else if (event.key === "Enter" && !popup.hidden) {
           event.preventDefault();
-          chooseMember(matches[Math.max(0, highlighted)]);
+          chooseMember(members[visibleIndexes[Math.max(0, highlighted)]]);
+        } else if (event.key === "Enter" && gridView && visibleIndexes.length === 1) {
+          members[visibleIndexes[0]].tile.click();
         } else if (event.key === "Tab") {
           closeSearch();
         }
@@ -435,7 +548,8 @@
       document.addEventListener("pointerdown", (event) => {
         if (!search.contains(event.target)) closeSearch();
       });
-      search.hidden = false;
+      toolbar.hidden = false;
+      filterMembers();
     }
 
     previous?.addEventListener("click", () => selectRelative(-1));
@@ -443,7 +557,7 @@
 
     cards.forEach((card, cardIndex) => {
       card.addEventListener("click", () => {
-        const visiblePosition = getVisibleIndexes().indexOf(cardIndex);
+        const visiblePosition = visibleIndexes.indexOf(cardIndex);
         if (visiblePosition === -1 || visiblePosition === activeIndex) return;
         selectPosition(visiblePosition);
       });
@@ -451,23 +565,9 @@
 
     dots.forEach((dot, dotIndex) => {
       dot.addEventListener("click", () => {
-        const visiblePosition = getVisibleIndexes().indexOf(dotIndex);
+        const visiblePosition = visibleIndexes.indexOf(dotIndex);
         if (visiblePosition === -1) return;
         selectPosition(visiblePosition);
-      });
-    });
-
-    filters.forEach((filter) => {
-      filter.addEventListener("click", () => {
-        activeGroup = filter.dataset.peopleFilter || "all";
-        activeIndex = 0;
-        rotationIndex = 0;
-        filters.forEach((item) => {
-          const isActive = item === filter;
-          item.classList.toggle("is-active", isActive);
-          item.setAttribute("aria-selected", String(isActive));
-        });
-        renderPeopleCarousel();
       });
     });
 
@@ -591,7 +691,9 @@
       });
 
       yearGroups.forEach((group) => {
-        group.hidden = !group.querySelector("[data-publication]:not([hidden])");
+        const total = group.querySelectorAll("[data-publication]:not([hidden])").length;
+        group.hidden = !total;
+        group.querySelector(".pub-year-heading span").textContent = total + (total === 1 ? " output" : " outputs");
       });
 
       if (count) count.textContent = String(visible);

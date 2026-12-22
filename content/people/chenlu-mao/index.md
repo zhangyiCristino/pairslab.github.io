@@ -1,6 +1,6 @@
 ---
 title: Chenlu Mao
-description: Chenlu Mao is an MPhil Student at PAIRS Lab, HKUST(GZ).
+description: Chenlu Mao is an MPhil student at PAIRS Lab, HKUST(GZ).
 group: mphil
 weight: 100
 role: MPhil Student

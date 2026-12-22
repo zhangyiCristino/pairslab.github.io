@@ -1,4 +1,4 @@
-<footer class="site-footer">
+<footer class="site-footer" id="contact">
   <div class="footer-shell">
     <div class="footer-identity">
       <a class="brand brand-footer" href="{{ site.Home.RelPermalink }}">
@@ -6,6 +6,10 @@
       </a>
     </div>
 
+    <nav class="footer-directory" aria-label="Site directory">
+      <span class="footer-label">Explore</span>
+      {{ range site.Menus.main }}<a href="{{ .URL | relURL }}">{{ .Name }}</a>{{ end }}
+    </nav>
     <div class="footer-contact">
       <span class="footer-label">Find us</span>
       <p>E3(C9) 508 · HKUST(GZ)<br>Nansha, Guangzhou, China</p>
@@ -22,11 +26,5 @@
   </div>
   <div class="footer-bottom">
     <span>© {{ now.Year }} PAIRS Lab · HKUST(GZ)</span>
-    {{ if hugo.IsProduction }}
-      <span class="site-cache-control" data-site-cache hidden>
-        <button type="button" data-cache-refresh>Refresh site cache</button>
-        <span role="status" data-cache-status></span>
-      </span>
-    {{ end }}
   </div>
 </footer>

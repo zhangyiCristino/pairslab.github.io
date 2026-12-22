@@ -7,6 +7,9 @@ main:
   - name: Home
     url: /
     weight: 10
+  - name: About
+    url: about/
+    weight: 15
   - name: Research
     url: research/
     weight: 20
@@ -16,7 +19,7 @@ main:
   - name: News
     url: news/
     weight: 40
-  - name: Member
+  - name: Members
     url: people/
     weight: 50
   - name: Join Us
