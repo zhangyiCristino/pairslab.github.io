@@ -88,17 +88,22 @@ human-sensing:
 
   - title: Thermal Egocentric Hand Pose
     short_title: ThermoHands
-    outcome: A wearable thermal camera tracks finger joints in 3D as a person handles objects. The comparison shows how the hands appear in visible light and thermal images.
+    outcome: A wearable thermal camera tracks finger joints in 3D as a person handles objects. Compare visible light and thermal images, or see how the annotated joints correspond to a 3D hand model.
     summary: ThermoHands captures articulated 3D hand motion from egocentric thermal images during object interactions, including conditions affected by darkness, glare, and handwear.
     media_label: Adverse-condition demo
     poster: images/research/topics/thermohands-conditions.jpg
     fit: contain
-    demo: media/research/demos/thermohands-conditions.mp4
+    demos:
+      - src: media/research/demos/thermohands-conditions.mp4
+        label: Lighting conditions
+      - src: media/research/demos/thermohands-pose.mp4
+        label: Hand pose
     source_asset:
       - https://thermohands.github.io/resources/sun_glare_2_clip.mp4
       - https://thermohands.github.io/resources/kitchen_2_clip.mp4
       - https://thermohands.github.io/resources/darkness_object_2_clip.mp4
       - https://thermohands.github.io/resources/darkness_virtual_2.mp4
+      - https://thermohands.github.io/resources/annotation_2.mp4
     project_url: https://thermohands.github.io/
     link_label: Explore ThermoHands
     attribution: SenSys 2025

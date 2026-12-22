@@ -18,24 +18,29 @@ preview() {
   duration=$3
   poster=$4
   filter=$5
-  if [ "$suffix" = "-background" ]; then
-    set -- -crf 22 -preset slow -maxrate 3600k -bufsize 7200k
+  if [ "$filter" = copy ]; then
+    # Whole recording, already web-ready. Strip audio without another encode.
+    set -- -map 0:v:0 -c:v copy
   else
-    set -- -crf 21 -preset medium
+    set -- -filter_complex "$filter,setsar=1[v]" -map '[v]' -c:v libx264 -pix_fmt yuv420p
+    if [ "$suffix" = "-background" ]; then
+      # Keep the capped bitrate reproducible across repeated background exports.
+      set -- "$@" -threads:v 1 -crf 20 -preset slow -maxrate 4200k -bufsize 7200k
+    else
+      set -- "$@" -crf 21 -preset medium
+    fi
   fi
   "$ffmpeg" -v error -y -ss "$start" -i "$input" -t "$duration" \
-    -filter_complex "$filter,setsar=1[v]" -map '[v]' -an -c:v libx264 \
-    -pix_fmt yuv420p "$@" -movflags +faststart "$out/$name$suffix.mp4"
+    "$@" -an -movflags +faststart "$out/$name$suffix.mp4"
   "$ffmpeg" -v error -y -ss "$poster" -i "$out/$name$suffix.mp4" -frames:v 1 -q:v 2 "$stills/$name$suffix.jpg"
 }
 
-# Full-screen edits use a single view, without charts, insets or panel seams.
-# The last two inputs contain multiple rows and columns of synchronized video.
+# Keep a single view at its native size. The page handles responsive framing.
 suffix=-background
-preview guide-navigation.mp4 2.8 10 2.8 '[0:v]crop=1456:820:464:106'
-preview palm-progress.mp4 0 13 3.7 '[0:v]scale=1280:720:flags=lanczos'
-preview m4human-capture.mp4 0 10 2.5 '[0:v]crop=462:346:76:130,scale=-2:720:flags=lanczos'
-preview scene-real-to-sim.mp4 0 12 3 '[0:v]crop=1264:648:8:66,scale=-2:720:flags=lanczos'
+preview guide-navigation.mp4 2.8 10 2.8 '[0:v]crop=1456:1080:464:0'
+preview palm-progress.mp4 0 13 3.7 copy
+preview thermohands-pose.mp4 0 9 6.8 '[0:v]fps=30,crop=960:530:46:80'
+preview scene-real-to-sim.mp4 0 10 4.3 '[0:v]crop=1280:658:2560:60'
 if [ "${1:-}" = "--backgrounds-only" ]; then exit 0; fi
 
 suffix=
@@ -61,6 +66,8 @@ preview wrist-semg-collection.mp4 4 10 5.8 \
 preview m4human-capture.mp4 0 10 2.5 \
   '[0:v]split[a][b];[a]crop=462:346:76:130[left];[b]crop=462:346:1276:130[right];[left][right]hstack'
 preview thermohands-conditions.mp4 0 10 6 '[0:v]crop=952:358:964:96'
+preview thermohands-pose.mp4 0 9 6.8 \
+  '[0:v]fps=30,split[a][b];[a]crop=960:530:46:80[left];[b]crop=960:530:1152:140[right];[left][right]hstack,scale=1280:-2'
 
 # Simulation and learning. Keep the original 2 Hz observations in the radar demo.
 preview seeking-physics.m4v 0 10 2 '[0:v]split[a][b];[a]crop=224:192:700:466[left];[b]crop=224:192:1000:466[right];[left][right]hstack'

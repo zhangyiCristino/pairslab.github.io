@@ -180,13 +180,51 @@ html:has(.site-search[open], .demo-dialog[open]) { overflow: hidden; }
     linear-gradient(90deg, #002449c9, #001b39b8 45%, #00102015 78%),
     linear-gradient(0deg, #001530b5, transparent 42%, transparent 79%, #00153040);
 }
-@media (min-width: 921px) {
-  /* Leave the center of the action to the right of the headline. */
+@media (min-width: 761px) and (orientation: landscape) {
+  /* Keep the action beside the headline, without zooming to fill a tall stage. */
   .hero-research .hero-backdrop {
-    left: 18%;
-    width: 90%;
+    left: auto;
+    width: min(72%, 1440px);
+    height: min(100%, 47vw, 870px);
+    mask-image: linear-gradient(to right, transparent, #000 32%),
+                linear-gradient(to bottom, #000 74%, transparent);
+    mask-composite: intersect;
+  }
+  .hero-research [data-hero-video="palm-progress"] {
+    width: min(69%, 1280px);
+    height: min(100%, 45vw, 720px);
     object-position: 20% center;
-    mask-image: linear-gradient(to right, transparent, #000 35%);
+  }
+  .hero-research [data-hero-video="thermohands-pose"] {
+    width: min(76%, 1280px);
+    height: min(100%, 42vw, 706px);
+    object-position: right center;
+  }
+  .hero-research [data-hero-video="scene-real-to-sim"] {
+    width: min(65%, 1320px);
+    object-position: 8% center;
+  }
+}
+@media (orientation: portrait) {
+  /* Keep the hands and gripper above the text on narrow screens. */
+  .hero-research { align-items: end; }
+  .hero-research .hero-backdrop {
+    height: min(56%, 94vw, 100% - 324px);
+    mask-image: linear-gradient(to bottom, #000 68%, transparent);
+  }
+  .hero-research [data-hero-video="thermohands-pose"] {
+    max-height: 82vw;
+    object-position: 88% center;
+  }
+  .hero-research [data-hero-video="scene-real-to-sim"] { object-position: 35% center; }
+  .hero-research::before {
+    background: linear-gradient(to bottom, #00153059, transparent 24%, #001c3b80 54%, #001b39);
+  }
+  .hero-research .hero-copy { max-width: 650px; }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  .hero-research::before {
+    background: linear-gradient(0deg, rgb(0 0 0 / 75%), rgb(0 0 0 / 61%) 72%, rgb(0 0 0 / 32%) 95%);
   }
 }
 .js .hero-stage .hero-shell { width: var(--shell); }
@@ -736,10 +774,6 @@ html:has(.site-search[open], .demo-dialog[open]) { overflow: hidden; }
   }
   .js .hero-arrows { margin: 16px 0 0; gap: 8px; }
   .hero-arrows button { width: 40px; height: 40px; }
-  .hero-research::before {
-    background: linear-gradient(0deg, rgb(0 0 0 / 75%), rgb(0 0 0 / 61%) 72%, rgb(0 0 0 / 32%) 95%);
-  }
-  /* Frame one panel of a side-by-side recording on portrait screens. */
   .hero-copy { max-width: 550px; }
   .hero-copy h2 { font-size: clamp(2rem, 8.6vw, 2.85rem); }
   .hero-copy .hero-actions { flex-wrap: wrap; }

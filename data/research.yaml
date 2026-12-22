@@ -58,7 +58,7 @@
   number: "03"
   slug: human-motion-and-affect-sensing
   compact_title: Sensing
-  cover: images/hero/m4human-capture-background.jpg
+  cover: images/hero/thermohands-pose-background.jpg
   example: Tracking movement and contact
   focus: How do people move, grip objects and apply force? We combine radar and camera recordings with measurements of muscle activity and contact forces to study physical interaction.
   label: Sense motion and contact

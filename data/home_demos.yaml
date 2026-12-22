@@ -48,6 +48,10 @@ thermohands-conditions:
   split: 0.501
   label: Colored hand keypoints over visible light and thermal views of a kitchen task.
   captions: [Camera, Thermal view]
+thermohands-pose:
+  split: 0.5
+  label: A person pours water into a mug. Red and blue lines mark finger joints beside a 3D model of the same hand movements.
+  captions: [Hand joints, 3D mesh]
 
 seeking-physics:
   split: 0.5

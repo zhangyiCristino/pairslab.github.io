@@ -20,7 +20,7 @@
   lede: We study how robots plan multi-step tasks, remember what they have done and recover when a step goes wrong.
 
 - direction: human-sensing
-  featured_demo: m4human-capture
+  featured_demo: thermohands-pose
   lede: We combine radar, vision and wearable sensors to measure how people move, activate their muscles and apply force.
 
 - direction: scalable-physical-ai
