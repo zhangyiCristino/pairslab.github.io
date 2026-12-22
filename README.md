@@ -73,9 +73,8 @@ field selects the clip, while `demo` retains the full video for its detail card.
 Production pages register `static/sw.js`. It caches only content-addressed assets,
 up to 60 files of 512 KiB each (30 MiB of bodies), for at most 14 days. HTML is
 revalidated against the network; videos, Range requests and external URLs bypass
-this cache. The footer's **Refresh site cache** clears only PAIRS asset caches and
-reloads the page. Pet stats, likes, preferences and exploration progress remain
-in local storage. Storage denial falls back to ordinary browser loading.
+this cache. Content hashes keep assets current automatically. Cache maintenance
+does not affect locally stored mascot records or preferences.
 
 Normal `hugo server` development previews do not register a service worker. Use
 `hugo server --environment production --disableFastRender` on localhost to test

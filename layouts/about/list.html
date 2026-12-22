@@ -75,7 +75,7 @@
 
   {{ $director := index site.Data.people 0 }}
   {{ with site.GetPage (printf "/people/%s" $director.slug) }}
-    <section class="about-contact" aria-label="Lab director and contact information">
+    <section class="about-contact" aria-label="Lab Director and contact information">
       <div class="section-shell about-columns">
         <div class="about-director">
           <img src="{{ partial "member-image.html" (dict "page" . "src" .Params.image) }}" alt="" width="144" height="144" loading="lazy" decoding="async">

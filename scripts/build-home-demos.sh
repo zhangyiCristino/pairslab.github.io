@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 src=static/media/research/demos
+masters=working-assets/research-masters
 out=static/media/home
 stills=static/images/hero
 mkdir -p "$out" "$stills"
@@ -10,11 +11,13 @@ mkdir -p "$out" "$stills"
 preview() {
   source=$1
   name=${source%.*}
+  input="$src/$source"
+  if [ -f "$masters/$source" ]; then input="$masters/$source"; fi
   start=$2
   duration=$3
   poster=$4
   filter=$5
-  ffmpeg -v error -y -ss "$start" -i "$src/$source" -t "$duration" \
+  ffmpeg -v error -y -ss "$start" -i "$input" -t "$duration" \
     -filter_complex "$filter,setsar=1[v]" -map '[v]' -an -c:v libx264 \
     -pix_fmt yuv420p -crf 21 -preset medium -movflags +faststart "$out/$name.mp4"
   ffmpeg -v error -y -ss "$poster" -i "$out/$name.mp4" -frames:v 1 -q:v 2 "$stills/$name.jpg"

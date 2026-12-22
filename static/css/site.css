@@ -3752,12 +3752,6 @@ button {
   font-size: 0.82rem;
 }
 
-.site-cache-control { display: inline-flex; flex-wrap: wrap; gap: 6px 12px; margin-left: 18px; }
-.site-cache-control[hidden] { display: none; }
-.site-cache-control button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.site-cache-control button:hover { color: #fff; }
-.site-cache-control button:disabled { cursor: wait; }
-.site-cache-control button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
 
 @media (max-width: 1120px) {
   .institution-logo {
