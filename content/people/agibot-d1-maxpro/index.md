@@ -23,4 +23,4 @@ card_interests:
 projects_note: Projects will be added soon.
 ---
 
-D1 MaxPro is our all-terrain apprentice: patient with repeated experiments and always ready for one more rollout. It helps us explore learning-based locomotion, reinforcement learning, sim-to-real transfer, and reliable autonomy outside carefully controlled environments.
+We train locomotion policies in simulation using reinforcement learning, then test them on the AgiBot D1 MaxPro. This quadruped lets us study how well those policies transfer to a physical robot on varied terrain.

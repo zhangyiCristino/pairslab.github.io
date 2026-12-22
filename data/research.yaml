@@ -1,10 +1,8 @@
 - id: robust-autonomy
   number: "01"
   slug: robust-mobile-autonomy
-  nav_title: Perception and Navigation
-  overview_title: Robot navigation
   compact_title: Navigation
-  cover: images/hero/guide-navigation.jpg
+  cover: images/hero/guide-navigation-background.jpg
   example: Avoiding obstacles in low visibility
   focus: Smoke, snow and poor lighting can obscure a robot’s view. We study how robots use depth, radar and thermal images to find a path and avoid hazards such as extreme heat.
   label: Operate under extremes
@@ -39,10 +37,8 @@
 - id: embodied-autonomy
   number: "02"
   slug: memory-aware-mobile-manipulation
-  nav_title: Agentic Robotics
-  overview_title: Robot manipulation
   compact_title: Manipulation
-  cover: images/hero/palm-progress.jpg
+  cover: images/hero/palm-progress-background.jpg
   example: Sorting, stacking and assembly
   focus: A robot assembling an object needs to know which steps it has finished and what to do if a step fails. We study how robots use visual and physical feedback to update their plans.
   label: Remember and act
@@ -61,10 +57,8 @@
 - id: human-sensing
   number: "03"
   slug: human-motion-and-affect-sensing
-  nav_title: Human Interaction Sensing
-  overview_title: Human motion sensing
   compact_title: Sensing
-  cover: images/hero/m4human-capture.jpg
+  cover: images/hero/thermohands-pose-background.jpg
   example: Tracking movement and contact
   focus: How do people move, grip objects and apply force? We combine radar and camera recordings with measurements of muscle activity and contact forces to study physical interaction.
   label: Sense motion and contact
@@ -85,11 +79,9 @@
 - id: scalable-physical-ai
   number: "04"
   slug: scalable-robot-learning
-  nav_title: Simulation & Robot Learning
-  overview_title: Simulation & learning
   compact_title: Simulation
-  cover: images/hero/scene-real-to-sim.jpg
-  example: Training robots in virtual scenes
+  cover: images/hero/scene-real-to-sim-background.jpg
+  example: Helping robots perceive the physical world through simulation
   focus: A grasp that works in simulation can fail on a real robot. We use real trials to refine virtual objects and study how to generate realistic motion, radar and touch data for training.
   label: Synthesize and scale
   display_title: Generative Simulation and Robot Learning

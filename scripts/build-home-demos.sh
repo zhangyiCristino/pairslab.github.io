@@ -1,8 +1,10 @@
 #!/bin/sh
-# Build silent homepage clips and matching posters. Leave Research files untouched.
+# Build full-screen backgrounds and compact Research previews from source recordings.
 set -eu
 cd "$(dirname "$0")/.."
+ffmpeg=${FFMPEG:-ffmpeg}
 src=static/media/research/demos
+masters=working-assets/research-masters
 out=static/media/home
 stills=static/images/hero
 mkdir -p "$out" "$stills"
@@ -10,16 +12,38 @@ mkdir -p "$out" "$stills"
 preview() {
   source=$1
   name=${source%.*}
+  input="$src/$source"
+  if [ -f "$masters/$source" ]; then input="$masters/$source"; fi
   start=$2
   duration=$3
   poster=$4
   filter=$5
-  ffmpeg -v error -y -ss "$start" -i "$src/$source" -t "$duration" \
-    -filter_complex "$filter,setsar=1[v]" -map '[v]' -an -c:v libx264 \
-    -pix_fmt yuv420p -crf 21 -preset medium -movflags +faststart "$out/$name.mp4"
-  ffmpeg -v error -y -ss "$poster" -i "$out/$name.mp4" -frames:v 1 -q:v 2 "$stills/$name.jpg"
+  if [ "$filter" = copy ]; then
+    # Whole recording, already web-ready. Strip audio without another encode.
+    set -- -map 0:v:0 -c:v copy
+  else
+    set -- -filter_complex "$filter,setsar=1[v]" -map '[v]' -c:v libx264 -pix_fmt yuv420p
+    if [ "$suffix" = "-background" ]; then
+      # Keep the capped bitrate reproducible across repeated background exports.
+      set -- "$@" -threads:v 1 -crf 20 -preset slow -maxrate 4200k -bufsize 7200k
+    else
+      set -- "$@" -crf 21 -preset medium
+    fi
+  fi
+  "$ffmpeg" -v error -y -ss "$start" -i "$input" -t "$duration" \
+    "$@" -an -movflags +faststart "$out/$name$suffix.mp4"
+  "$ffmpeg" -v error -y -ss "$poster" -i "$out/$name$suffix.mp4" -frames:v 1 -q:v 2 "$stills/$name$suffix.jpg"
 }
 
+# Keep a single view at its native size. The page handles responsive framing.
+suffix=-background
+preview guide-navigation.mp4 2.8 10 2.8 '[0:v]crop=1456:1080:464:0'
+preview palm-progress.mp4 0 13 3.7 copy
+preview thermohands-pose.mp4 0 9 6.8 '[0:v]fps=30,crop=960:530:46:80'
+preview scene-real-to-sim.mp4 0 10 4.3 '[0:v]crop=1280:658:2560:60'
+if [ "${1:-}" = "--backgrounds-only" ]; then exit 0; fi
+
+suffix=
 # Perception and navigation. Compare synchronized panels at their native speed.
 preview guide-navigation.mp4 1 9 1.5 '[0:v]scale=854:480'
 preview radarocc-snow.mp4 0 8 4 \
@@ -42,6 +66,8 @@ preview wrist-semg-collection.mp4 4 10 5.8 \
 preview m4human-capture.mp4 0 10 2.5 \
   '[0:v]split[a][b];[a]crop=462:346:76:130[left];[b]crop=462:346:1276:130[right];[left][right]hstack'
 preview thermohands-conditions.mp4 0 10 6 '[0:v]crop=952:358:964:96'
+preview thermohands-pose.mp4 0 9 6.8 \
+  '[0:v]fps=30,split[a][b];[a]crop=960:530:46:80[left];[b]crop=960:530:1152:140[right];[left][right]hstack,scale=1280:-2'
 
 # Simulation and learning. Keep the original 2 Hz observations in the radar demo.
 preview seeking-physics.m4v 0 10 2 '[0:v]split[a][b];[a]crop=224:192:700:466[left];[b]crop=224:192:1000:466[right];[left][right]hstack'

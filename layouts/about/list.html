@@ -1,0 +1,98 @@
+{{ define "main" }}
+  <header class="about-intro">
+    <div class="section-shell about-columns">
+      <div>
+        <h1>About PAIRS Lab</h1>
+        <p class="about-mission">{{ replace (index site.Data.home_hero 0).lede "Physical AI" "Physical\u00a0AI" }}</p>
+        {{ .Content }}
+        <div class="about-links">
+          <a class="button button-primary" href="{{ "people/" | relURL }}">Meet our team <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="{{ "join/" | relURL }}">Join the lab <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      {{ with .Params.campus }}
+        {{ $campusImage := partial "image-url.html" (dict "src" .image "width" 1440) }}
+        {{ $tour := printf "%s.html" .tour }}
+        {{ $archive := printf "%s.zip" .tour }}
+        <figure>
+          {{ if fileExists (path.Join "static" $tour) }}
+            <a class="about-tour" href="{{ $tour | relURL }}?lang=en" target="_blank" rel="noopener">
+              <img src="{{ $campusImage }}" alt="{{ .alt }}" fetchpriority="high">
+              <span class="about-tour-link">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10"/>
+                </svg>
+                Explore campus &amp; labs in 3D <span aria-hidden="true">↗</span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </span>
+            </a>
+          {{ else }}
+            {{ warnf "Run sh scripts/prepare-campus-tour.sh to enable the online tour on About" }}
+            <img src="{{ $campusImage }}" alt="{{ .alt }}" fetchpriority="high">
+          {{ end }}
+          <figcaption>
+            {{ .caption }}
+            <div class="about-tour-details">
+              Room layouts are approximate.
+              {{ with os.Stat (path.Join "static" $archive) }}
+                <a href="{{ $archive | relURL }}" download>Download tour (ZIP, {{ printf "%.1f" (div (float .Size) 1000000) }} MB) <span aria-hidden="true">↓</span></a>
+              {{ end }}
+            </div>
+          </figcaption>
+        </figure>
+      {{ end }}
+    </div>
+  </header>
+
+  <section class="section-shell about-columns about-research" aria-labelledby="about-research-title">
+    <div>
+      <h2 id="about-research-title">Our research</h2>
+      <p>{{ .Params.research_intro }}</p>
+      <ul class="about-directions">
+        {{ range site.Data.research }}
+          <li>
+            <a href="{{ printf "research/#%s" .id | relURL }}">
+              <span class="about-number" aria-hidden="true">{{ .number }}</span>
+              {{ .display_title }}
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        {{ end }}
+      </ul>
+      <div class="about-links">
+        <a class="text-link" href="{{ "publications/" | relURL }}">Publications <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="{{ "people/#machines" | relURL }}">Robots &amp; infrastructure <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    {{ with .Params.field_story }}
+      {{ $story := site.GetPage .page }}
+      <figure>
+        <img src="{{ partial "image-url.html" (dict "page" $story "src" .image "width" 1200) }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+        <figcaption>{{ .caption }} <a href="{{ $story.RelPermalink }}">Read the story <span aria-hidden="true">→</span></a></figcaption>
+      </figure>
+    {{ end }}
+  </section>
+
+  {{ $director := index site.Data.people 0 }}
+  {{ with site.GetPage (printf "/people/%s" $director.slug) }}
+    <section class="about-contact" aria-label="Lab Director and contact information">
+      <div class="section-shell about-columns">
+        <div class="about-director">
+          <img src="{{ partial "member-image.html" (dict "page" . "src" .Params.image) }}" alt="" width="144" height="144" loading="lazy" decoding="async">
+          <div>
+            <p class="section-kicker">{{ .Params.role }}</p>
+            <h2>{{ .Title }}</h2>
+            <p>{{ .Params.position }}</p>
+            <a class="text-link" href="{{ .RelPermalink }}">View profile <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div>
+          <h2>Contact the lab</h2>
+          <p>{{ .Params.office }} · HKUST(GZ), Nansha, Guangzhou, China</p>
+          <a href="mailto:{{ .Params.email }}">{{ .Params.email }}</a>
+          <p>Please write in English for applications and inquiries.</p>
+        </div>
+      </div>
+    </section>
+  {{ end }}
+{{ end }}

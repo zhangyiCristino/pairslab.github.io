@@ -370,7 +370,7 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
-/* Keep the stage the same height as the tallest demo as the slides change. */
+/* Keep a stable stage while the photo and video backgrounds crossfade. */
 .hero-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -396,6 +396,9 @@ button {
   opacity: 1;
   z-index: 1;
 }
+
+/* Keep the backdrop crossfade, but never composite two sets of copy. */
+.hero-slide:not(.is-active) .hero-shell { visibility: hidden; }
 
 .hero-arrows { display: none; }
 .js .hero-stage { touch-action: pan-y pinch-zoom; }
@@ -432,19 +435,14 @@ button {
 }
 
 .hero-campus,
-.hero-slide:first-child::before {
+.hero-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   z-index: -2;
-}
-
-.hero-slide:first-child::before {
-  content: "";
-  background: linear-gradient(90deg, rgba(0, 26, 55, .86), rgba(0, 28, 58, .47) 48%, rgba(0, 28, 58, .05) 86%);
-  z-index: -1;
+  pointer-events: none;
 }
 
 .hero-intro { padding-block: 64px; }
@@ -481,80 +479,8 @@ button {
   margin-top: 30px;
 }
 
-.hero-demo {
-  display: grid;
-  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
-  gap: clamp(32px, 4vw, 64px);
-  align-items: center;
-  padding-block: 50px;
-}
+.demo-watch { cursor: pointer; }
 
-.hero-copy h2 { font-size: clamp(1.9rem, 3vw, 2.75rem); }
-
-.demo-direction {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 0;
-  margin-top: 24px;
-  font-size: .96rem;
-  font-weight: 550;
-  line-height: 1.4;
-  border-bottom: 1px solid rgba(255, 255, 255, .45);
-}
-
-.demo-direction:hover { border-color: currentColor; }
-
-/* Reserve room for a 16:9 clip and its caption even when a wide comparison
-   is drawn. Keep portrait uploads inside the same area without cropping. */
-.hero-demo::before,
-.demo-figure { grid-area: 1 / 2; }
-
-.hero-demo::before {
-  content: "";
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 48px;
-}
-
-.demo-figure {
-  position: relative;
-  container-type: inline-size;
-  margin: 0;
-  display: grid;
-  align-items: center;
-  grid-template-columns: 1fr auto;
-  column-gap: 12px;
-}
-
-.demo-figure video,
-.demo-still {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: auto;
-  max-height: 56.25cqw;
-  object-fit: contain;
-  border-radius: var(--radius);
-}
-
-.demo-still { grid-column: 2; aspect-ratio: 16 / 9; }
-
-.demo-figure figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  color: #cfe4f5;
-  font-size: .91rem;
-  line-height: 1.45;
-}
-
-.demo-figure figcaption span + span::before {
-  display: inline-block;
-  margin-inline: 12px;
-  content: "/";
-  opacity: .65;
-}
-
-.demo-watch,
 .hero-controls button,
 .demo-dialog button {
   display: flex;
@@ -567,76 +493,17 @@ button {
   cursor: pointer;
 }
 
-.demo-watch {
-  min-height: 48px;
-  font-size: .9rem;
-  font-weight: 600;
-}
-
-/* The preview itself is also a pointer target for the full video. */
-.demo-watch::before { content: ""; position: absolute; inset: 0; }
-
-.demo-watch:hover,
 .demo-dialog button:hover { color: #92d0ff; }
 
-.hero-controls {
-  display: none;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) 52px;
-  align-items: center;
-  gap: 12px;
-  color: var(--body);
-}
-
-.js .hero-controls { display: grid; }
-
-.hero-controls .hero-choice {
-  position: relative;
-  font-size: clamp(.84rem, 1.06vw, .98rem);
-  line-height: 1.32;
-  text-wrap: balance;
-  text-align: left;
-  font-weight: 600;
-  min-height: 96px;
-  gap: clamp(8px, 1vw, 16px);
-}
-
-.choice-compact { display: none; }
-
-.hero-choice img {
-  flex-shrink: 0;
-  width: min(32%, 68px);
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-}
-
-.hero-controls button:hover,
-.hero-controls [aria-pressed="true"] { color: var(--blue-hover); }
-
-.hero-choice[aria-pressed="true"]::after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(to right, var(--blue) var(--played, 100%), #b8d8f3 var(--played, 100%));
-  content: "";
-}
-
-.hero-controls .hero-toggle {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line-strong);
-  color: var(--navy);
-  border-radius: 50%;
-}
-
-.hero-toggle:hover { background: var(--bg-blue); }
 .hero-play,
 .hero[data-previews-paused="true"] .hero-pause { display: none; }
 .hero[data-previews-paused="true"] .hero-play { display: block; }
 
 .demo-dialog {
-  width: min(94vw, 1240px);
+  --dialog-width: min(94vw, 1240px);
+  width: var(--dialog-width);
+  max-width: 94vw;
+  max-height: 96dvh;
   padding: 0;
   margin: auto;
   background: var(--navy-2);
@@ -646,22 +513,47 @@ button {
 }
 
 .demo-dialog::backdrop { background: rgba(0, 15, 33, .84); }
-.demo-dialog video { width: 100%; max-height: calc(90dvh - 56px); }
+.demo-screen {
+  /* Reserve room for the title bar and the optional comparison controls. */
+  --screen-height: min(var(--dialog-width) * 9 / 16, 94dvh - 54px - var(--views-height, 0px));
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  height: var(--screen-height);
+  background: #020810;
+}
+.demo-dialog:has(.demo-views:not([hidden])) .demo-screen { --views-height: 64px; }
+.demo-screen video { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+/* Size the player to a whole panel, including plot axes and native controls. */
+.demo-screen video:is([data-view="left"], [data-view="right"]) {
+  width: min(100%, var(--screen-height) * var(--panel-ratio, 1));
+  height: auto;
+  aspect-ratio: var(--panel-ratio, 1);
+  object-fit: cover;
+  object-position: left center;
+}
+.demo-screen video[data-view="right"] { object-position: right center; }
+.demo-views:not([hidden]), .demo-views > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.demo-views { padding: 10px 8px; font-size: .92rem; }
+.demo-views > div { border-left: 1px solid #ffffff45; margin-left: 10px; padding-left: 14px; }
+.demo-views span { color: #c4dcf4; margin-right: 8px; }
+.demo-views button { min-height: 40px; padding: 4px 14px; border-radius: 4px; font-weight: 550; }
+.demo-views button[aria-pressed="true"] { background: white; color: var(--navy); }
+.demo-dialog :focus-visible { outline-color: white; }
+@media (max-width: 620px) {
+  .demo-views { font-size: clamp(.72rem, 3.25vw, .86rem); }
+  .demo-views > div { padding-left: 4px; margin-left: 0; }
+  .demo-views span { display: none; }
+  .demo-views button { padding-inline: 1.4vw; line-height: 1.2; }
+}
 .demo-dialog-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 20px; }
 .demo-dialog-bar h2 { font-size: clamp(.94rem, 3vw, 1.1rem); line-height: 1.3; margin: 0; }
 .demo-dialog-bar button { width: 44px; height: 44px; font-size: 1.65rem; }
-
-/* Leave the companions available below the showcase without covering its controls. */
-.home.hero-in-view .lab-companion,
-.home.hero-in-view .companion-dock { visibility: hidden; pointer-events: none; }
-
-@media (max-width: 960px) {
-  .hero-controls { gap: 6px; }
-  .hero-controls .hero-choice { flex-direction: column; text-align: center; gap: 6px; padding: 10px 0; align-self: stretch; }
-  .hero-choice img { width: min(88%, 68px); }
-  .hero-demo { grid-template-columns: 2fr 3fr; }
-  .demo-figure figcaption, .demo-watch { font-size: .8rem; }
-}
 
 @media (max-width: 760px) {
   .hero-stage { min-height: 0; }
@@ -674,42 +566,12 @@ button {
     gap: 10px;
   }
   .hero-arrows button { width: 44px; height: 44px; }
-  .hero-slide:first-child::before { background: linear-gradient(0deg, rgba(0, 24, 53, .95), rgba(0, 24, 53, .58) 52%, rgba(0, 24, 53, .06)); }
   .hero-intro { align-self: end; max-width: 550px; padding: 110px 0 24px; }
   .hero-intro h1 { font-size: clamp(2rem, 7.8vw, 2.85rem); }
   .hero-intro .hero-lede { font-size: 1.04rem; }
   .hero-actions { gap: 10px; margin-top: 22px; }
   .hero-actions .button { padding-inline: clamp(12px, 10vw - 24px, 19px); }
-  .hero-demo {
-    max-width: 550px;
-    align-self: stretch;
-    grid-template-rows: 1fr auto;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding-block: 24px 30px;
-  }
-  .hero-demo::before, .demo-figure { grid-area: 1 / 1; }
-  .demo-figure { column-gap: 4px; }
-  .hero-copy h2 { font-size: clamp(1.68rem, 6vw, 2.25rem); }
   .hero-lede { font-size: .97rem; margin-top: 12px; }
-  .demo-direction { margin-top: 10px; font-size: .92rem; }
-  .demo-figure figcaption span + span::before { margin-inline: 5px; }
-}
-
-@media (max-width: 369px) {
-  .js .hero-intro { padding-bottom: 84px; }
-}
-
-@media (max-width: 580px) {
-  .hero-controls { grid-template-columns: .8fr 1.2fr 1fr 1fr 1.2fr 44px; gap: 3px; }
-  .hero-controls .hero-choice { font-size: clamp(.68rem, 3vw, .8rem); letter-spacing: -.02em; }
-  .hero-choice img { width: 100%; height: clamp(32px, 9vw, 42px); }
-  .hero-choice.is-pair img { object-position: left; }
-  .choice-name { display: none; }
-  .choice-compact { display: inline; }
-  .demo-figure figcaption, .demo-watch { font-size: .74rem; }
-  .demo-watch { gap: 4px; }
-  .demo-watch svg { width: 16px; }
 }
 
 /* Home sections */
@@ -2869,26 +2731,6 @@ button {
   box-shadow: none;
 }
 
-.people-original-panel-heading {
-  width: 100%;
-  margin: 0 auto 22px;
-}
-
-.people-original-panel-heading .section-kicker {
-  margin-bottom: 5px;
-  font-size: 0.68rem;
-  letter-spacing: 0.15em;
-}
-
-.people-original-panel-heading h2 {
-  margin: 0;
-  color: var(--ink-strong);
-  font-size: clamp(1.65rem, 2.5vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-}
-
 .people-original-machines {
   margin-top: 0;
 }
@@ -3326,15 +3168,6 @@ button {
     border-left: 0;
     border-radius: 0;
     box-shadow: none;
-  }
-
-  .people-original-panel-heading {
-    margin: 0 16px 18px;
-    width: calc(100% - 32px);
-  }
-
-  .people-original-panel-heading h2 {
-    font-size: 1.6rem;
   }
 
   .people-original-panel .people-carousel {
@@ -3922,12 +3755,6 @@ button {
   font-size: 0.82rem;
 }
 
-.site-cache-control { display: inline-flex; flex-wrap: wrap; gap: 6px 12px; margin-left: 18px; }
-.site-cache-control[hidden] { display: none; }
-.site-cache-control button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.site-cache-control button:hover { color: #fff; }
-.site-cache-control button:disabled { cursor: wait; }
-.site-cache-control button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
 
 @media (max-width: 1120px) {
   .institution-logo {

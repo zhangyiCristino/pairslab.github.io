@@ -21,4 +21,4 @@ card_interests:
   - Adaptive decision-making
   - Long-horizon robotic tasks
 ---
-Tingjun Wang is currently pursuing her degree in Robotics and Autonomous Systems at HKUST(GZ), Guangzhou, China. She is also serving as an MPhil Student at PAIRS Lab, The Hong Kong University of Science and Technology (Guangzhou). Her research interests include scene understanding, adaptive decision-making, interpretability and long-horizon robotic tasks.
+Tingjun Wang is an MPhil student in Robotics and Autonomous Systems at HKUST(GZ) and a member of PAIRS Lab. Her research interests include scene understanding, adaptive decision-making, interpretability, and long-horizon robotic tasks.

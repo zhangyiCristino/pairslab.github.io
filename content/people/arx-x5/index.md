@@ -24,4 +24,4 @@ card_interests:
 projects_note: Projects will be added soon.
 ---
 
-X5 is the lab's one-armed builder: compact, precise, and always ready for the next block. It supports our research in single-arm manipulation, robot learning, visual perception, and sequential real-world tasks.
+The ARX X5 is a single robotic arm for studying how robots learn to manipulate objects. We use it to test how visual feedback guides the arm’s next action as objects change position during a multi-step task.

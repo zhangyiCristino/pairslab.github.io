@@ -21,7 +21,7 @@
       video.dataset.loaded = 'true';
       video.load();
     }
-    if (video.paused && !video.ended && !video.dataset.previewEnded) video.play().catch(error => {
+    if (video.paused && !video.ended) video.play().catch(error => {
       if (error.name === 'NotAllowedError' && video.hasAttribute('data-hero-video')) {
         video.dispatchEvent(new Event('autoplayblocked'));
       }

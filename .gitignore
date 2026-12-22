@@ -8,6 +8,7 @@
 public/
 assets/jsconfig.json
 .hugo_build.lock
+/static/media/hkust-gz-lab-hd.html
 
 # Local development tools and review artifacts
 /.tools/

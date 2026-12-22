@@ -1,0 +1,15 @@
+{{ $image := partial "news-image-url.html" . }}
+<a class="news-row{{ if $image }} has-image{{ end }} reveal" href="{{ .RelPermalink }}"
+   data-news-item data-year="{{ .Date.Format "2006" }}" data-category="{{ .Params.category }}">
+  {{ with $image }}
+    <span class="news-row-media{{ if eq $.Params.image_fit "contain" }} is-contained{{ end }}">
+      <img src="{{ . }}" alt="" loading="lazy" decoding="async">
+    </span>
+  {{ end }}
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+  <span class="news-label">{{ .Params.category }}</span>
+  <div class="news-row-copy">
+    <h3>{{ .Title }}</h3>
+    <p>{{ .Params.summary | default .Description | default (.Summary | plainify) }}</p>
+  </div>
+</a>

@@ -516,7 +516,7 @@
         root.hidden = false; setMode(prefs.mode, false); setCollapsed(prefs.collapsed, false, false); render();
       },
       idle() {
-        if (document.hidden || prefs.collapsed || dragging || motionLocked || reducedMotion.matches || !panel.hidden) return;
+        if (root.hidden || document.hidden || prefs.collapsed || dragging || motionLocked || reducedMotion.matches || !panel.hidden) return;
         if (Date.now() - lastInteraction > 45000) { setMood("sleep"); return; }
         if (root.dataset.mood === "idle") { idleCycle += 1; setMood(idleCycle % 5 === 0 ? "wave" : "blink", idleCycle % 5 === 0 ? 1500 : 180); }
       },
@@ -971,7 +971,26 @@
   roots.forEach((root) => { const pet = createController(root); controllers.set(pet.id, pet); });
   controllers.forEach((pet) => pet.init());
   playground = createPlayground();
-  dock.hidden = false;
+  // The directory and adventure progress remain available independently of the floating UI.
+  const mascotSwitch = document.querySelector("[data-mascot-switch]");
+  const visibilityKey = "pairs-lab:companions:visible";
+  const showCompanions = (visible) => {
+    if (!visible) {
+      if (playground.actor || playground.passing) playground.stop();
+      controllers.forEach((buddy) => buddy.menu(false));
+    }
+    roots.forEach((root) => { root.hidden = !visible; });
+    dock.hidden = !visible;
+    mascotSwitch.setAttribute("aria-pressed", String(visible));
+    if (visible) controllers.forEach((buddy) => buddy.restorePosition());
+  };
+  mascotSwitch.hidden = false;
+  showCompanions(read(visibilityKey, false) === true);
+  mascotSwitch.addEventListener("click", () => {
+    const visible = mascotSwitch.getAttribute("aria-pressed") !== "true";
+    showCompanions(visible);
+    write(visibilityKey, visible);
+  });
   transact(() => {});
 
   document.querySelector("[data-companion-highfive]").addEventListener("click", () => {
