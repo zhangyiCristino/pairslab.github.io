@@ -9,8 +9,8 @@
     {{ $items = $items | append (dict "title" .title "alias" .short_title "group" "Project" "url" $url) }}
   {{ end }}
 {{ end }}
-{{ $items = $items | append (dict "title" "Robots & Infrastructure" "group" "Member" "url" ("people/#machines" | relURL)) }}
-{{ $items = $items | append (dict "title" "Lab Mascots" "group" "Member" "url" ("people/#mascots" | relURL)) }}
+{{ $items = $items | append (dict "title" "Robots & Infrastructure" "group" "Members" "url" ("people/#machines" | relURL)) }}
+{{ $items = $items | append (dict "title" "Lab Mascots" "group" "Members" "url" ("people/#mascots" | relURL)) }}
 {{ range where site.RegularPages "Section" "in" (slice "people" "news") }}
   {{ $group := cond (eq .Section "news") "News" (.Params.role | default "Member") }}
   {{ $items = $items | append (dict "title" .Title "group" $group "url" .RelPermalink) }}

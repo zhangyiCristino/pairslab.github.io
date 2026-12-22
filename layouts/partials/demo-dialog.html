@@ -1,0 +1,18 @@
+<dialog class="demo-dialog" aria-labelledby="full-demo-title">
+  <div class="demo-dialog-bar">
+    <h2 id="full-demo-title"><a target="_blank" rel="noreferrer"><span></span> <span aria-hidden="true">↗</span></a></h2>
+    <form method="dialog"><button type="submit" aria-label="Close video" autofocus>×</button></form>
+  </div>
+  <div class="demo-screen">
+    <video controls muted playsinline preload="metadata" aria-labelledby="full-demo-title"></video>
+  </div>
+  <div class="demo-views" role="group" aria-label="Video view" hidden>
+    <button type="button" data-view="full" aria-pressed="true">Original</button>
+    <div role="group" aria-label="Preview views">
+      <span aria-hidden="true">Preview</span>
+      <button type="button" data-view="left" aria-pressed="false"></button>
+      <button type="button" data-view="right" aria-pressed="false"></button>
+      <button type="button" data-view="both" aria-pressed="false">Both</button>
+    </div>
+  </div>
+</dialog>

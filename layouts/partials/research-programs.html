@@ -4,8 +4,7 @@
       {{ range .programs }}
         <a href="#{{ .id }}" data-research-choice="{{ .id }}">
           <span>{{ .number }}</span>
-          <span class="direction-name">{{ .overview_title }}</span>
-          <span class="direction-short">{{ .compact_title }}</span>
+          <span>{{ .compact_title }}</span>
         </a>
       {{ end }}
     </div>
@@ -35,7 +34,7 @@
             {{ if gt (len .) 4 }}
               <div class="project-tools">
                 <span role="status" aria-atomic="true"></span>
-                <input type="search" placeholder="Search projects" aria-label="Search projects in {{ $program.overview_title }}">
+                <input type="search" placeholder="Search projects" aria-label="Search projects in {{ $program.compact_title }}">
               </div>
             {{ end }}
             <div class="project-switcher">
@@ -54,7 +53,7 @@
                     </span>
                     <span class="project-credit">
                       <strong title="{{ .title }}">{{ .short_title | default .title }}</strong>
-                      {{ with .attribution }}<span>{{ if hasPrefix . "Ongoing lab prototype" }}Lab prototype{{ else }}{{ . }}{{ end }}</span>{{ end }}
+                      {{ with partial "project-attribution.html" . }}<span>{{ . }}</span>{{ end }}
                     </span>
                   </button>
                 {{ end }}
@@ -99,12 +98,6 @@
   <a href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
 </div>
 
-<dialog class="research-player" aria-labelledby="research-player-title">
-  <div>
-    <h2 id="research-player-title"></h2>
-    <form method="dialog"><button type="submit" autofocus aria-label="Close player">×</button></form>
-  </div>
-  <video controls muted playsinline preload="none"></video>
-</dialog>
+{{ partial "demo-dialog.html" . }}
 {{ $script := resources.Get "js/research.js" | minify | fingerprint }}
 <script src="{{ $script.RelPermalink }}" defer></script>

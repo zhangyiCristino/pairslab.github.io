@@ -7,7 +7,7 @@
     {{ $image := partial "news-image-url.html" . }}
     <a class="news-feature{{ if not $index }} news-lead{{ end }}" href="{{ .RelPermalink }}">
       {{ with $image }}
-        <img class="news-feature-image{{ if eq $story.Params.image_fit "contain" }} is-contained{{ end }}" src="{{ . }}" alt="" loading="lazy" decoding="async">
+        <img class="news-feature-image{{ if and (not $index) (eq $story.Params.spotlight_crop "bottom") }} is-bottom-crop{{ else if eq $story.Params.image_fit "contain" }} is-contained{{ end }}" src="{{ . }}" alt="" loading="lazy" decoding="async">
       {{ end }}
       <div class="news-feature-copy">
         <div class="news-feature-meta">

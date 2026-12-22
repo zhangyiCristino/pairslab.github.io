@@ -12,7 +12,7 @@
         <a class="direction-card" href="#{{ .id }}">
           <img src="{{ partial "image-url.html" (dict "src" .cover "width" 1280) }}" alt="" draggable="false">
           <span class="direction-caption">
-            <strong>{{ .overview_title }}</strong>
+            <strong>{{ .compact_title }}</strong>
             {{ .example }}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
           </span>

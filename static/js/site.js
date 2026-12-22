@@ -106,6 +106,72 @@
     results.addEventListener("click", () => searchDialog.close());
   }
 
+  const dialog = document.querySelector(".demo-dialog");
+  if (dialog) {
+    const player = dialog.querySelector("video");
+    const titleLink = dialog.querySelector("h2 a");
+    const views = dialog.querySelector(".demo-views");
+    let activeDemo;
+
+    // The edited comparisons can show two panels from a much larger original.
+    // Only change files when crossing between the original and the preview.
+    let seekTo = 0;
+    const framePanel = () => {
+      const { view } = player.dataset;
+      if (!player.videoHeight || (view !== "left" && view !== "right")) return;
+      const split = Number(activeDemo.dataset.split);
+      const fraction = view === "left" ? split : 1 - split;
+      player.style.setProperty("--panel-ratio", fraction * player.videoWidth / player.videoHeight);
+    };
+    player.addEventListener("loadedmetadata", () => {
+      if (seekTo > 0 && seekTo < player.duration) player.currentTime = seekTo;
+      framePanel();
+    });
+    const selectView = (view) => {
+      const previous = player.dataset.view;
+      const full = view === "full";
+      player.dataset.view = view;
+      views.querySelectorAll("[data-view]").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.view === view));
+      });
+      if (previous && full === (previous === "full")) {
+        framePanel();
+        return;
+      }
+      const play = !previous || !player.paused || player.ended;
+      const offset = Number(activeDemo.dataset.start || 0);
+      seekTo = previous ? player.currentTime + (full ? offset : -offset) : 0;
+      player.src = full ? activeDemo.href : activeDemo.dataset.preview;
+      if (play) player.play().catch(() => {}); // Native controls remain available.
+    };
+    views.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (button) selectView(button.dataset.view);
+    });
+    document.querySelectorAll("[data-full-demo]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+        event.preventDefault();
+        activeDemo = link;
+        const { credit, projectUrl, left, right } = link.dataset;
+        titleLink.querySelector("span").textContent = credit;
+        titleLink.href = projectUrl;
+        views.hidden = !left;
+        if (left) {
+          views.querySelector('[data-view="left"]').textContent = left;
+          views.querySelector('[data-view="right"]').textContent = right;
+        }
+        dialog.showModal();
+        selectView("full");
+      });
+    });
+    dialog.addEventListener("close", () => {
+      delete player.dataset.view;
+      player.removeAttribute("src");
+      player.load();
+    });
+  }
+
   const heroSlider = document.querySelector("[data-hero-slider]");
   if (heroSlider) {
     const stage = heroSlider.querySelector(".hero-stage");
@@ -113,45 +179,11 @@
     const slides = [...heroSlider.querySelectorAll("[data-hero-slide]")];
     const choices = [...heroSlider.querySelectorAll("[data-hero-choice]")];
     const toggle = heroSlider.querySelector("[data-hero-toggle]");
-    const dialog = heroSlider.querySelector("dialog");
-    const player = dialog.querySelector("video");
-    const views = dialog.querySelector(".demo-views");
-    let activeDemo;
     const prefersStill = () => reducedMotion.matches || !!navigator.connection?.saveData;
     let paused = prefersStill();
     let currentIndex = 0;
     let inView = true;
     let timer;
-
-    // Rotate each direction's demos without replacement.
-    const pickDemo = slides.map((slide) => {
-      const demos = [...slide.querySelectorAll("template[data-demo]")];
-      if (!demos.length) return null;
-      const video = slide.querySelector("[data-hero-video]");
-      let remaining = [];
-      let last;
-      return () => {
-        if (!remaining.length) remaining = [...demos];
-        const pool = remaining.length > 1 ? remaining.filter(demo => demo !== last) : remaining;
-        const demo = pool[Math.floor(Math.random() * pool.length)];
-        remaining.splice(remaining.indexOf(demo), 1);
-        last = demo;
-        video.pause();
-        delete video.dataset.failed;
-        delete video.dataset.loaded;
-        delete video.dataset.previewEnded;
-        video.dataset.src = demo.dataset.preview;
-        video.toggleAttribute("data-untrimmed", demo.hasAttribute("data-untrimmed"));
-        video.toggleAttribute("data-split", demo.hasAttribute("data-split"));
-        video.poster = demo.dataset.poster;
-        video.setAttribute("aria-label", demo.dataset.label);
-        if (video.hasAttribute("src")) {
-          video.removeAttribute("src");
-          video.load();
-        }
-        activeDemo = demo.dataset;
-      };
-    });
 
     // Let demos finish and hold the result. Keep keyboard focus on the current slide.
     const schedule = () => {
@@ -159,7 +191,7 @@
       const slide = slides[currentIndex];
       if (paused || !inView || document.hidden || dialog.open || searchDialog?.open || slide.querySelector(":focus-visible")) return;
       const video = slide.querySelector("video");
-      const finished = video?.ended || video?.dataset.previewEnded;
+      const finished = video?.ended;
       if (video && !finished && !video.dataset.failed) return;
       timer = setTimeout(() => showSlide(currentIndex + 1), finished ? 1100 : 6500);
     };
@@ -180,7 +212,11 @@
         slide.setAttribute("aria-hidden", String(!active));
         choices[i].setAttribute("aria-pressed", String(active));
       });
-      pickDemo[currentIndex]?.();
+      const video = slides[currentIndex].querySelector("[data-hero-video]");
+      if (video) {
+        if (!video.poster) video.poster = video.dataset.poster;
+        if (video.readyState) video.currentTime = 0;
+      }
       stage.style.setProperty("--pan", (-10 * currentIndex / (slides.length - 1)) + "%");
       updatePlayback();
     };
@@ -237,16 +273,6 @@
       updatePlayback();
     });
     heroSlider.querySelectorAll("[data-hero-video]").forEach((video) => {
-      video.addEventListener("timeupdate", () => {
-        if (slides[currentIndex].contains(video) && video.duration) {
-          const duration = video.hasAttribute("data-untrimmed") ? Math.min(12, video.duration) : video.duration;
-          if (video.currentTime >= duration && duration < video.duration && !video.dataset.previewEnded) {
-            video.dataset.previewEnded = "true";
-            video.pause();
-            schedule();
-          }
-        }
-      });
       video.addEventListener("ended", schedule);
       video.addEventListener("autoplayblocked", () => {
         paused = true;
@@ -263,61 +289,8 @@
       });
     });
 
-    // The edited comparisons can show two panels from a much larger original.
-    // Only change files when crossing between the original and the preview.
-    let seekTo = 0;
-    const framePanel = () => {
-      const { view } = player.dataset;
-      if (!player.videoHeight || (view !== "left" && view !== "right")) return;
-      const split = Number(activeDemo.split);
-      const fraction = view === "left" ? split : 1 - split;
-      player.style.setProperty("--panel-ratio", fraction * player.videoWidth / player.videoHeight);
-    };
-    player.addEventListener("loadedmetadata", () => {
-      if (seekTo > 0 && seekTo < player.duration) player.currentTime = seekTo;
-      framePanel();
-    });
-    const selectView = (view) => {
-      const previous = player.dataset.view;
-      const full = view === "full";
-      player.dataset.view = view;
-      views.querySelectorAll("[data-view]").forEach((item) => {
-        item.setAttribute("aria-pressed", String(item.dataset.view === view));
-      });
-      if (previous && full === (previous === "full")) {
-        framePanel();
-        return;
-      }
-      const play = !previous || !player.paused || player.ended;
-      const offset = Number(activeDemo.start || 0);
-      seekTo = previous ? player.currentTime + (full ? offset : -offset) : 0;
-      player.src = full ? activeDemo.demo : activeDemo.preview;
-      if (play) player.play().catch(() => {}); // Native controls remain available.
-    };
-    views.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-view]");
-      if (button) selectView(button.dataset.view);
-    });
-    heroSlider.querySelectorAll("[data-full-demo]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const slide = slides[currentIndex];
-        dialog.querySelector("h2").textContent = [slide.getAttribute("aria-label"), activeDemo.caption].filter(Boolean).join(" · ");
-        views.hidden = !activeDemo.left;
-        if (!views.hidden) {
-          views.querySelector('[data-view="left"]').textContent = activeDemo.left;
-          views.querySelector('[data-view="right"]').textContent = activeDemo.right;
-        }
-        dialog.showModal();
-        updatePlayback();
-        selectView("full");
-      });
-    });
-    dialog.addEventListener("close", () => {
-      delete player.dataset.view;
-      player.removeAttribute("src");
-      player.load();
-      updatePlayback();
-    });
+    dialog.addEventListener("toggle", updatePlayback);
+    dialog.addEventListener("close", updatePlayback);
     heroSlider.addEventListener("focusin", schedule);
     heroSlider.addEventListener("focusout", () => queueMicrotask(schedule));
     searchDialog?.addEventListener("toggle", updatePlayback);

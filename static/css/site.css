@@ -397,6 +397,9 @@ button {
   z-index: 1;
 }
 
+/* Keep the backdrop crossfade, but never composite two sets of copy. */
+.hero-slide:not(.is-active) .hero-shell { visibility: hidden; }
+
 .hero-arrows { display: none; }
 .js .hero-stage { touch-action: pan-y pinch-zoom; }
 .js .hero-stage .hero-shell { width: min(var(--shell), 100% - 144px); }

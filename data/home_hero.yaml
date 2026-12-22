@@ -12,18 +12,17 @@
   source_asset: https://material.hkust-gz.edu.cn/wp-content/uploads/2024/05/行政楼-2048x1126.jpg
 
 - direction: robust-autonomy
-  compact: Navigation
+  featured_demo: guide-navigation
   lede: We combine radar, thermal imaging and other sensors to help robots detect obstacles and navigate safely in poor visibility.
 
 - direction: embodied-autonomy
-  name: Manipulation
   featured_demo: palm-progress
   lede: We study how robots plan multi-step tasks, remember what they have done and recover when a step goes wrong.
 
 - direction: human-sensing
-  compact: Sensing
+  featured_demo: m4human-capture
   lede: We combine radar, vision and wearable sensors to measure how people move, activate their muscles and apply force.
 
 - direction: scalable-physical-ai
-  compact: Simulation
+  featured_demo: scene-real-to-sim
   lede: We recreate real scenes in simulation and generate training data to help robots adapt to new objects, tasks and environments.

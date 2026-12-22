@@ -1,0 +1,17 @@
+{{- with .clip -}}
+<a class="{{ if $.home }}button button-ghost demo-watch{{ else }}open-recording{{ end }}"
+   href="{{ .original | relURL }}" data-full-demo data-credit="{{ .credit }}" data-project-url="{{ .link }}"
+   {{ if and .split (eq (len .captions) 2) }}
+     data-preview="{{ .preview | relURL }}" data-split="{{ .split }}"
+     data-left="{{ index .captions 0 }}" data-right="{{ index .captions 1 }}"
+     {{ with .start }}data-start="{{ . }}"{{ end }}
+   {{ end }}
+   aria-label="Watch full demo of {{ .credit }}" aria-haspopup="dialog">
+  {{ if $.home }}
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg>
+  {{ else }}
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg>
+  {{ end }}
+  Full demo
+</a>
+{{- end -}}

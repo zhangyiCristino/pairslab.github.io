@@ -4,7 +4,7 @@
     {{ $slide := . }}
     {{ with .direction }}
       {{ $direction := index (where site.Data.research "id" .) 0 }}
-      {{ $slide = merge $slide (dict "title" $direction.display_title "name" ($slide.name | default $direction.nav_title) "image" $direction.cover) }}
+      {{ $slide = merge $slide (dict "title" $direction.display_title "name" $direction.compact_title "image" $direction.cover) }}
     {{ end }}
     {{ $slides = $slides | append $slide }}
   {{ end }}
@@ -16,34 +16,27 @@
       {{ range $index, $slide := $slides }}
         <div class="hero-slide{{ if $slide.direction }} hero-research{{ end }}{{ if not $index }} is-active{{ end }}" data-hero-slide role="group" aria-roledescription="slide" aria-label="{{ .name }}"{{ if $index }} inert aria-hidden="true"{{ end }}>
           {{ if $slide.direction }}
-            {{ $demos := partial "home-demos.html" $slide }}
-            {{ if $demos }}
-              {{ range $demos }}
-                <template data-demo="{{ .original | relURL }}" data-preview="{{ .preview | relURL }}"
-                  data-poster="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}"
-                  data-label="{{ .label }}" data-caption="{{ delimit .captions " / " }}"
-                  {{ if gt (len .captions) 1 }}data-split="{{ .split }}"{{ end }}
-                  {{ if and .split (eq (len .captions) 2) }}data-left="{{ index .captions 0 }}" data-right="{{ index .captions 1 }}"{{ end }}
-                  {{ with .start }}data-start="{{ . }}"{{ end }}
-                  {{ if eq .original .preview }}data-untrimmed{{ end }}></template>
-              {{ end }}
-              <video class="hero-backdrop" data-hero-video muted playsinline preload="none"></video>
+            {{ $demo := dict }}
+            {{ with $slide.featured_demo }}
+              {{ with partial "home-demos.html" $slide }}{{ $demo = index . 0 }}{{ end }}
+            {{ end }}
+            {{ $poster := partial "image-url.html" (dict "src" .image "width" 1920 "quality" 88) }}
+            {{ $background := printf "media/home/%s-background.mp4" ($slide.featured_demo | default "") }}
+            {{ if and $demo (fileExists (path.Join "static" $background)) }}
+              <video class="hero-backdrop" data-hero-video data-src="{{ $background | relURL }}" data-poster="{{ $poster }}" muted playsinline preload="none" aria-hidden="true"></video>
             {{ else }}
-              <img class="hero-backdrop" src="{{ partial "image-url.html" (dict "src" .image "width" 1920) }}" alt="">
+              <img class="hero-backdrop" src="{{ $poster }}" alt="">
             {{ end }}
             <div class="hero-shell">
               <div class="hero-copy">
-                <span class="feature-label">Research spotlight</span>
+                {{ with $demo }}
+                  <a class="feature-label hero-credit" href="{{ .link }}" target="_blank" rel="noreferrer">{{ .credit }} <span aria-hidden="true">↗</span></a>
+                {{ end }}
                 <h2>{{ .title }}</h2>
                 <p class="hero-lede">{{ .lede }}</p>
                 <div class="hero-actions">
                   <a class="button button-primary" href="{{ printf "research/#%s" .direction | relURL }}" aria-label="Explore {{ .title }}">Explore direction <span aria-hidden="true">↗</span></a>
-                  {{ if $demos }}
-                    <button type="button" class="button button-ghost demo-watch" data-full-demo aria-haspopup="dialog" aria-label="Watch full demo for {{ .title }}">
-                      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg>
-                      Full demo
-                    </button>
-                  {{ end }}
+                  {{ with $demo }}{{ partial "demo-link.html" (dict "clip" . "home" true) }}{{ end }}
                 </div>
               </div>
             </div>
@@ -83,7 +76,7 @@
       {{ range $index, $slide := $slides }}
         <button class="hero-choice" type="button" data-hero-choice{{ with .direction }} data-direction="{{ . }}"{{ end }} aria-pressed="{{ if $index }}false{{ else }}true{{ end }}" aria-label="{{ .name }}" title="{{ .name }}">
           {{ if .direction }}
-            {{ .compact | default .name }}
+            {{ .name }}
           {{ else }}
             <span class="choice-name">{{ .name }}</span>
             <span class="choice-compact">{{ .compact }}</span>
@@ -91,24 +84,7 @@
         </button>
       {{ end }}
     </div>
-    <dialog class="demo-dialog" aria-labelledby="full-demo-title">
-      <div class="demo-dialog-bar">
-        <h2 id="full-demo-title"></h2>
-        <form method="dialog"><button type="submit" aria-label="Close video" autofocus>×</button></form>
-      </div>
-      <div class="demo-screen">
-        <video controls muted playsinline preload="metadata" aria-labelledby="full-demo-title"></video>
-      </div>
-      <div class="demo-views" role="group" aria-label="Video view" hidden>
-        <button type="button" data-view="full" aria-pressed="true">Original</button>
-        <div role="group" aria-label="Preview views">
-          <span aria-hidden="true">Preview</span>
-          <button type="button" data-view="left" aria-pressed="false"></button>
-          <button type="button" data-view="right" aria-pressed="false"></button>
-          <button type="button" data-view="both" aria-pressed="false">Both</button>
-        </div>
-      </div>
-    </dialog>
+    {{ partial "demo-dialog.html" . }}
   </section>
 
   <section class="latest-news section">
@@ -159,7 +135,7 @@
       </div>
       {{ range first 3 (where site.Data.publications "featured" true) }}
         <a class="paper-headline" href="{{ .project | default .paper }}">
-          <span>{{ .venue }} · {{ .year }}</span><h3>{{ .title }}</h3><span aria-hidden="true">↗</span>
+          <span>{{ .venue_short | default .venue }} · {{ .year }}</span><h3>{{ .title }}</h3><span aria-hidden="true">↗</span>
         </a>
       {{ end }}
     </div>

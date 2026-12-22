@@ -1,8 +1,7 @@
 (() => {
   const programs = document.querySelector('.programs');
   const menu = document.querySelector('.research-choices');
-  const dialog = document.querySelector('.research-player');
-  const player = dialog.querySelector('video');
+  const dialog = document.querySelector('.demo-dialog');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const preferStill = () => motion.matches || !!navigator.connection?.saveData;
   let paused = preferStill();
@@ -210,20 +209,9 @@
       paused = !paused;
       syncMedia();
     }
-    const link = event.target.closest('.open-recording');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || !dialog.showModal) return;
-    event.preventDefault();
-    dialog.querySelector('h2').textContent = link.closest('.project').querySelector('h3').textContent;
-    player.src = link.href;
-    dialog.showModal();
-    syncMedia();
-    player.play().catch(() => {});
   });
-  dialog.addEventListener('close', () => {
-    player.removeAttribute('src');
-    player.load();
-    syncMedia();
-  });
+  dialog.addEventListener('toggle', syncMedia);
+  dialog.addEventListener('close', syncMedia);
   const syncPreference = () => {
     paused = preferStill();
     syncMedia();

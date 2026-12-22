@@ -19,7 +19,7 @@ main:
   - name: News
     url: news/
     weight: 40
-  - name: Member
+  - name: Members
     url: people/
     weight: 50
   - name: Join Us

@@ -5,6 +5,7 @@ category: Media Coverage
 summary: PAIRS-Pi and PAIRS-Rescue shared lessons from the 2026 rescue robotics competition at HKUST(GZ).
 image: panel.jpg
 image_fit: contain
+spotlight_crop: bottom
 gallery_heading: At the campus event
 gallery:
   - image: cover.jpg

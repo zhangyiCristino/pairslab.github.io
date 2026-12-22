@@ -1,7 +1,8 @@
 #!/bin/sh
-# Build silent homepage clips and matching posters. Leave Research files untouched.
+# Build full-screen backgrounds and compact Research previews from source recordings.
 set -eu
 cd "$(dirname "$0")/.."
+ffmpeg=${FFMPEG:-ffmpeg}
 src=static/media/research/demos
 masters=working-assets/research-masters
 out=static/media/home
@@ -17,12 +18,27 @@ preview() {
   duration=$3
   poster=$4
   filter=$5
-  ffmpeg -v error -y -ss "$start" -i "$input" -t "$duration" \
+  if [ "$suffix" = "-background" ]; then
+    set -- -crf 22 -preset slow -maxrate 3600k -bufsize 7200k
+  else
+    set -- -crf 21 -preset medium
+  fi
+  "$ffmpeg" -v error -y -ss "$start" -i "$input" -t "$duration" \
     -filter_complex "$filter,setsar=1[v]" -map '[v]' -an -c:v libx264 \
-    -pix_fmt yuv420p -crf 21 -preset medium -movflags +faststart "$out/$name.mp4"
-  ffmpeg -v error -y -ss "$poster" -i "$out/$name.mp4" -frames:v 1 -q:v 2 "$stills/$name.jpg"
+    -pix_fmt yuv420p "$@" -movflags +faststart "$out/$name$suffix.mp4"
+  "$ffmpeg" -v error -y -ss "$poster" -i "$out/$name$suffix.mp4" -frames:v 1 -q:v 2 "$stills/$name$suffix.jpg"
 }
 
+# Full-screen edits use a single view, without charts, insets or panel seams.
+# The last two inputs contain multiple rows and columns of synchronized video.
+suffix=-background
+preview guide-navigation.mp4 2.8 10 2.8 '[0:v]crop=1456:820:464:106'
+preview palm-progress.mp4 0 13 3.7 '[0:v]scale=1280:720:flags=lanczos'
+preview m4human-capture.mp4 0 10 2.5 '[0:v]crop=462:346:76:130,scale=-2:720:flags=lanczos'
+preview scene-real-to-sim.mp4 0 12 3 '[0:v]crop=1264:648:8:66,scale=-2:720:flags=lanczos'
+if [ "${1:-}" = "--backgrounds-only" ]; then exit 0; fi
+
+suffix=
 # Perception and navigation. Compare synchronized panels at their native speed.
 preview guide-navigation.mp4 1 9 1.5 '[0:v]scale=854:480'
 preview radarocc-snow.mp4 0 8 4 \

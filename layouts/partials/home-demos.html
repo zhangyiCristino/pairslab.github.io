@@ -1,4 +1,5 @@
 {{- /* Use the Research cards as the single list of demos, including multi-video cards. */ -}}
+{{- $direction := index (where site.Data.research "id" .direction) 0 -}}
 {{- $options := slice -}}
 {{- $seen := slice -}}
 {{- range $topic := index site.Data.research_topics .direction -}}
@@ -13,7 +14,7 @@
     {{- if and $.featured_demo (ne $stem $.featured_demo) }}{{ continue }}{{ end -}}
     {{- $local := strings.TrimPrefix "/" $src -}}
     {{- if and (hasPrefix $local "media/") (not (fileExists (path.Join "static" $local))) -}}
-      {{- warnf "Missing Research demo %q, skipping it on the homepage" $src -}}
+      {{- warnf "Missing Research demo %q, skipping it" $src -}}
       {{- continue -}}
     {{- end -}}
     {{- $seen = $seen | append $src -}}
@@ -23,7 +24,10 @@
     {{- $captions := slice $label -}}
     {{- $split := 0 -}}
     {{- $start := 0 -}}
-    {{- /* A matching homepage edit is optional. New uploads work without one. */ -}}
+    {{- $credit := $topic.short_title | default $topic.title -}}
+    {{- with partial "project-attribution.html" $topic }}{{ $credit = printf "%s · %s" $credit . }}{{ end -}}
+    {{- $link := $topic.project_url | default (printf "research/%s/?project=%s" $direction.slug ($topic.title | anchorize) | relURL) -}}
+    {{- /* Compact edits are used on Research cards and in the comparison viewer. */ -}}
     {{- $edited := printf "media/home/%s.mp4" $stem -}}
     {{- $still := printf "images/hero/%s.jpg" $stem -}}
     {{- if and (eq (path.Dir $local) "media/research/demos") (fileExists (path.Join "static" $edited)) (resources.Get $still) -}}
@@ -36,7 +40,7 @@
         {{- $start = .preview_start -}}
       {{- end -}}
     {{- end -}}
-    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions "split" $split "start" $start) -}}
+    {{- $options = $options | append (dict "original" $src "preview" $preview "image" $image "label" $label "captions" $captions "split" $split "start" $start "credit" $credit "link" $link) -}}
   {{- end -}}
 {{- end -}}
 {{- return $options -}}
