@@ -73,6 +73,7 @@ preview thermohands-pose.mp4 0 9 6.8 \
 preview seeking-physics.m4v 0 10 2 '[0:v]split[a][b];[a]crop=224:192:700:466[left];[b]crop=224:192:1000:466[right];[left][right]hstack'
 preview radargen.mp4 2 8 2 \
   '[0:v]split=3[a][b][c];[a]crop=512:286:80:66,scale=640:358[top];[b]crop=512:286:80:384,scale=640:358,pad=640:362:0:4:white[bottom];[top][bottom]vstack[left];[c]crop=1010:954:1086:118,scale=640:-2,pad=640:720:0:(oh-ih)/2:white[right];[left][right]hstack'
-preview tactile-real-to-sim.mp4 0 8 2.8 '[0:v]crop=1780:480:30:810,scale=1280:-2'
+# TacFoundry switches from a grasp comparison to a gallery of digital cousins.
+preview tactile-real-to-sim.mp4 0 16.46 11.67 '[0:v]scale=960:-2:flags=lanczos'
 preview scene-real-to-sim.mp4 0 12 3 \
   '[0:v]split[a][b];[a]crop=1088:650:96:64[left];[b]crop=1088:650:2656:64[right];[left][right]hstack,scale=1280:-2'

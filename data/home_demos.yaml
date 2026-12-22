@@ -61,9 +61,8 @@ radargen:
   label: Two forward camera views alongside a bird’s-eye view of the generated radar points.
   captions: [Front views, Radar points]
 tactile-real-to-sim:
-  split: 0.5
-  label: A gripper interacts with a plush object beside its simulated counterpart.
-  captions: [Real grasp, Simulation]
+  label: Real and simulated grasps appear alongside tactile readings from the gripper pads. Color maps then show how contact varies across virtual objects.
+  captions: [Tactile simulation]
 scene-real-to-sim:
   split: 0.5
   label: Real fruit and tableware beside a simulated robot moving fruit onto a plate.
