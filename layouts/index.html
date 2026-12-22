@@ -23,7 +23,7 @@
             {{ $poster := partial "image-url.html" (dict "src" .image "width" 1920 "quality" 88) }}
             {{ $background := printf "media/home/%s-background.mp4" ($slide.featured_demo | default "") }}
             {{ if and $demo (fileExists (path.Join "static" $background)) }}
-              <video class="hero-backdrop" data-hero-video="{{ $slide.featured_demo }}" data-src="{{ $background | relURL }}" data-poster="{{ $poster }}" muted playsinline preload="none" aria-hidden="true"></video>
+              <video class="hero-backdrop" data-hero-video="{{ $slide.featured_demo }}" data-src="{{ partialCached "video-url.html" $background $background }}" data-poster="{{ $poster }}" muted playsinline preload="none" aria-hidden="true"></video>
             {{ else }}
               <img class="hero-backdrop" src="{{ $poster }}" alt="">
             {{ end }}
@@ -112,7 +112,7 @@
             <div class="research-media-visual">
               {{ with $media.media_file }}
                 <video class="research-media-video" data-research-video muted loop playsinline preload="none" poster="{{ partial "image-url.html" (dict "src" $media.poster "width" 800) }}" aria-label="{{ $media.media_alt }}">
-                  <source data-src="{{ . | relURL }}" type="video/mp4">
+                  <source data-src="{{ partialCached "video-url.html" . . }}" type="video/mp4">
                 </video>
               {{ else }}
                 <img class="research-media-video research-media-image" src="{{ partial "image-url.html" (dict "src" $media.poster "width" 800) }}" alt="{{ $media.media_alt }}" loading="lazy">

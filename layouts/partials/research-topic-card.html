@@ -7,7 +7,7 @@
           {{ $poster := partial "image-url.html" (dict "src" .image "width" 1280) }}
           {{ if $.deferPoster }}<noscript><img src="{{ $poster }}" alt="{{ .label }}" loading="lazy"></noscript>{{ end }}
           <video data-research-loop muted loop playsinline preload="none" {{ if $.deferPoster }}data-poster="{{ $poster }}"{{ else }}poster="{{ $poster }}"{{ end }} aria-label="{{ .label }}">
-            <source data-src="{{ .preview | relURL }}" type="video/mp4">
+            <source data-src="{{ partialCached "video-url.html" .preview .preview }}" type="video/mp4">
           </video>
         </div>
         <figcaption>

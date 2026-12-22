@@ -1,0 +1,9 @@
+{{- /* Version static videos by content while keeping direct links and a single copy of each file. */ -}}
+{{- $url := relURL . -}}
+{{- $src := strings.TrimPrefix "/" . -}}
+{{- if hasPrefix $src "media/" -}}
+  {{- with os.ReadFile (path.Join "static" $src) -}}
+    {{- $url = printf "%s?v=%s" $url (substr (sha256 .) 0 12) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

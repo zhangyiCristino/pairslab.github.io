@@ -1,8 +1,8 @@
 {{- with .clip -}}
 <a class="{{ if $.home }}button button-ghost demo-watch{{ else }}open-recording{{ end }}"
-   href="{{ .original | relURL }}" data-full-demo data-credit="{{ .credit }}" data-project-url="{{ .link }}"
+   href="{{ partialCached "video-url.html" .original .original }}" data-full-demo data-credit="{{ .credit }}" data-project-url="{{ .link }}"
    {{ if and .split (eq (len .captions) 2) }}
-     data-preview="{{ .preview | relURL }}" data-split="{{ .split }}"
+     data-preview="{{ partialCached "video-url.html" .preview .preview }}" data-split="{{ .split }}"
      data-left="{{ index .captions 0 }}" data-right="{{ index .captions 1 }}"
      {{ with .start }}data-start="{{ . }}"{{ end }}
    {{ end }}
