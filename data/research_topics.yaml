@@ -165,10 +165,10 @@ scalable-physical-ai:
     demo: media/research/demos/scene-real-to-sim.mp4
     attribution: Ongoing lab prototype · Not linked to a publication
 
-  - title: "TacFoundry: Touch-Aware Real-to-Sim Asset Generation from Video"
+  - title: "TacFoundry: Scaling Tactile Simulation through Touch-Calibrated Digital Cousins"
     short_title: TacFoundry
-    outcome: TacFoundry reconstructs an object from video and replays the gripper’s motion in simulation. A sensor model predicts the touch signals during the grasp.
-    summary: TacFoundry turns ordinary videos into touchable, simulation-ready objects. It reconstructs 3D geometry, replays real gripper motions in a physics simulator, and generates simulated tactile observations using a learned sensor model.
+    outcome: TacFoundry combines images and touch to simulate how objects deform in a robot’s grasp. Robots can practice handling virtual objects that vary in shape, stiffness and internal structure.
+    summary: TacFoundry uses images to model an object’s appearance and shape, then uses touch to calibrate how it responds to contact. It creates a family of “digital cousins” by varying the object’s geometry, materials and internal structure. A sensor model translates simulated contact forces into tactile signals. TacFoundry gives more weight to variants whose signals closely match real measurements. The resulting simulations help robots learn manipulation skills.
     media_label: Lab demonstration
     fit: contain
     demo: media/research/demos/tactile-real-to-sim.mp4
