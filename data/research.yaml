@@ -51,6 +51,8 @@
     - >-
       Our research focuses on long-horizon manipulation and agentic robotics, integrating perception, memory, task planning, and policy learning to enable robots to decompose goals, coordinate skills, and execute multi-step tasks. We investigate agents that monitor progress, adapt plans, and recover from failures under partial observability and changing environments. By coupling high-level reasoning with closed-loop control informed by visual and physical feedback, we aim to enable reliable and adaptive manipulation in the real world.
   outputs:
+    - key: rain
+      label: RAIN · arXiv 2026
     - key: palm
       label: PALM · CVPR 2026
     - key: dexterous-survey
