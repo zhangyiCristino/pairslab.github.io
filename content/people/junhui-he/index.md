@@ -15,7 +15,7 @@ links:
   - label: GitHub
     url: https://github.com/ChringX
 research_interests:
-  - title: Real2Sim
+  - title: Real-to-Sim
   - title: World Models
   - title: Robot Manipulation
 card_interests:

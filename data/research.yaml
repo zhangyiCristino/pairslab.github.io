@@ -12,27 +12,27 @@
       Our research focuses on robust perception and autonomous navigation for safety-critical applications, including firefighting, disaster response, and emergency rescue. We develop learning-based and end-to-end navigation methods that combine multimodal perception with hazard-aware decision-making. By integrating complementary sensing modalities such as thermal imaging and radar, we aim to enable safe, adaptive, and reliable navigation despite poor visibility, extreme heat, dynamic hazards, and degraded sensor performance.
   outputs:
     - key: guide
-      label: GUIDE · 2026
+      label: GUIDE
     - key: hyperdet
-      label: HyperDet · 2026
+      label: HyperDet
     - key: wavelet-radar
-      label: Wavelet Radar-Camera Fusion · 2026
+      label: Wavelet Radar-Camera Fusion
     - key: rss-pioneers
-      label: Robust Spatial Perception · RSS Pioneers 2025
+      label: Robust Spatial Perception
     - key: radarocc
-      label: RadarOcc · NeurIPS 2024
+      label: RadarOcc
     - key: backdraft
-      label: Backdraft Forecasting · EAAI 2024
+      label: Backdraft Forecasting
     - key: ratrack
-      label: RaTrack · ICRA 2024
+      label: RaTrack
     - key: hidden-gems
-      label: Hidden Gems · CVPR 2023
+      label: Hidden Gems
     - key: all-day-tracking
-      label: All-Day UAV Tracking · TMC 2023
+      label: All-Day UAV Tracking
     - key: raflow
-      label: RaFlow · RA-L 2022
+      label: RaFlow
     - key: ad2attack
-      label: Ad2Attack · ICRA 2022
+      label: Ad2Attack
 
 - id: embodied-autonomy
   number: "02"
@@ -48,19 +48,19 @@
       Our research focuses on long-horizon manipulation and agentic robotics, integrating perception, memory, task planning, and policy learning to enable robots to decompose goals, coordinate skills, and execute multi-step tasks. We investigate agents that monitor progress, adapt plans, and recover from failures under partial observability and changing environments. By coupling high-level reasoning with closed-loop control informed by visual and physical feedback, we aim to enable reliable and adaptive manipulation in the real world.
   outputs:
     - key: rain
-      label: RAIN · arXiv 2026
+      label: RAIN
     - key: palm
-      label: PALM · CVPR 2026
+      label: PALM
     - key: dexterous-survey
-      label: Dexterous Manipulation Survey · T-ASE 2025
+      label: Dexterous Manipulation Survey
 
 - id: human-sensing
   number: "03"
   slug: human-motion-and-affect-sensing
   compact_title: Sensing
   cover: images/hero/thermohands-pose-background.jpg
+  card_cover: images/hero/wrist-semg-collection.jpg
   example: Tracking movement and contact
-  focus: How do people move, grip objects and apply force? We combine radar and camera recordings with measurements of muscle activity and contact forces to study physical interaction.
   label: Sense motion and contact
   display_title: Human Motion and Physical Interaction Sensing
   paragraphs:
@@ -68,21 +68,20 @@
       We develop multimodal sensing systems to understand human motion and physical interactions. By combining millimeter-wave radar, vision, wearable sensors, and force measurements, we capture movement, muscle activity, and interaction forces. Through synchronized data acquisition, sensor calibration, and multimodal learning, we build physically grounded representations to support robot learning, human–computer interaction, and rehabilitation.
   outputs:
     - key: mld
-      label: AI-based Motor Assessment · TNSRE 2026
+      label: AI-based Motor Assessment
     - key: m4human
-      label: M4Human · CVPR 2026
+      label: M4Human
     - key: thermohands
-      label: ThermoHands · SenSys 2025
+      label: ThermoHands
     - key: milliflow
-      label: milliFlow · ECCV 2024
+      label: milliFlow
 
 - id: scalable-physical-ai
   number: "04"
   slug: scalable-robot-learning
   compact_title: Simulation
   cover: images/hero/tactile-real-to-sim-background.jpg
-  example: Helping robots perceive the physical world through simulation
-  focus: A grasp that works in simulation can fail on a real robot. We use real trials to refine virtual objects and study how to generate realistic motion, radar and touch data for training.
+  example: Training robots in simulation for real-world tasks
   label: Synthesize and scale
   display_title: Generative Simulation and Robot Learning
   paragraphs:
@@ -90,8 +89,8 @@
       Our research focuses on generative simulation and robot learning through a real–sim–real pipeline. We reconstruct real-world scenes and use generative models to create diverse virtual environments. Physics-based simulation provides interaction data for policy learning, and we investigate the transfer of learned policies to real robots. We aim to reduce data collection costs and improve generalization to new objects, tasks, environments, and robot platforms.
   outputs:
     - key: physion-eval
-      label: Physion-Eval · 2026
+      label: Physion-Eval
     - key: seeking-physics
-      label: Seeking Physics in Diffusion Noise · 2026
+      label: Seeking Physics in Diffusion Noise
     - key: radargen
-      label: RadarGen · ECCV 2026
+      label: RadarGen

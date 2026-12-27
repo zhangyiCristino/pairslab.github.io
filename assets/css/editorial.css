@@ -180,12 +180,17 @@ html:has(.site-search[open], .demo-dialog[open]) { overflow: hidden; }
     linear-gradient(90deg, #002449c9, #001b39b8 45%, #00102015 78%),
     linear-gradient(0deg, #001530b5, transparent 42%, transparent 79%, #00153040);
 }
-.hero-backdrop[data-hero-video="guide-navigation"] {
-  transform: scaleX(-1);
+/* Keep GUIDE's original orientation and leave the robot clear of the headline. */
+.hero-research [data-hero-video="guide-navigation"] { object-position: 38% center; }
+@media (orientation: landscape) {
+  .hero-research [data-hero-video="guide-navigation"] {
+    left: auto;
+    width: 74%;
+    mask-image: linear-gradient(to right, transparent, black 32%);
+  }
 }
 @media (orientation: portrait) {
   .hero-research { align-items: end; }
-  .hero-research [data-hero-video="guide-navigation"] { object-position: 38% center; }
   .hero-research [data-hero-video="thermohands-pose"] { object-position: 74% center; }
   .hero-research::before {
     background: linear-gradient(to bottom, #00153059, transparent 24%, #001c3b80 54%, #001b39);

@@ -1,6 +1,6 @@
 ---
 title: Yi Zhang
-description: Yi Zhang is an MSc Student at PAIRS Lab, with a primary research interest in Real2Sim for robot learning.
+description: Yi Zhang is an MSc student at PAIRS Lab working on real-to-sim methods for robot learning.
 group: mphil
 weight: 100
 role: MSc Student
@@ -18,14 +18,14 @@ links:
     url: https://orcid.org/0009-0003-0659-8082
 
 research_interests:
-  - title: Real2Sim
+  - title: Real-to-Sim
   - title: Industrial physics
   - title: World models
   - title: Policy learning
 
 card_interests:
-  - Real2Sim
+  - Real-to-Sim
 
 ---
 
-Yi Zhang is currently pursuing an MSc degree at The Hong Kong University of Science and Technology (Guangzhou). During his bachelor's studies, he conducted research on AI for CFD and computational mechanics under the supervision of Professor Dapeng Zhang. He is an MSc Student at PAIRS Lab, with a primary research interest in Real2Sim for robot learning.
+Yi Zhang is pursuing an MSc at The Hong Kong University of Science and Technology (Guangzhou). At PAIRS Lab, he studies real-to-sim methods for robot learning. During his bachelor's studies, he conducted research on AI for CFD and computational mechanics under the supervision of Professor Dapeng Zhang.

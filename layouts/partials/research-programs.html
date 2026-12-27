@@ -24,7 +24,9 @@
           {{ range .paragraphs }}<p class="program-focus">{{ . }}</p>{{ end }}
         {{ else }}
           <h2 id="heading-{{ .id }}"><span aria-hidden="true">{{ .number }}</span>{{ .display_title }}</h2>
-          <p class="program-focus">{{ .focus }} <a class="program-link" href="{{ printf "research/%s/" .slug | relURL }}" aria-label="More about {{ .display_title }}">Full overview <span aria-hidden="true">→</span></a></p>
+          {{ if .focus }}
+            <p class="program-focus">{{ .focus }} <a class="program-link" href="{{ printf "research/%s/" .slug | relURL }}" aria-label="More about {{ .display_title }}">Full overview <span aria-hidden="true">→</span></a></p>
+          {{ end }}
         {{ end }}
       </header>
 
@@ -45,12 +47,14 @@
                 {{ range $i, $topic := . }}
                   {{ $first := .demo }}
                   {{ with .demos }}{{ $first = (index . 0).src }}{{ end }}
-                  {{ $image := .image | default .poster | default $media.poster }}
+                  {{ $image := .image | default .poster }}
                   {{ with where $demos "original" $first }}{{ $image = (index . 0).image }}{{ end }}
-                  <button type="button" data-project="{{ .title | anchorize }}" aria-pressed="{{ if $i }}false{{ else }}true{{ end }}" aria-controls="project-{{ $program.id }}-{{ $i }}">
-                    <span class="project-thumb{{ if .focus_camera }} outdoor-camera{{ end }}">
-                      <img src="{{ partial "image-url.html" (dict "src" $image "width" 208) }}" alt="" loading="lazy">
-                    </span>
+                  <button type="button" data-project="{{ .title | anchorize }}" {{ with .previous_slug }}data-previous-project="{{ . }}" {{ end }}aria-pressed="{{ if $i }}false{{ else }}true{{ end }}" aria-controls="project-{{ $program.id }}-{{ $i }}">
+                    {{ if $image }}
+                      <span class="project-thumb{{ if .focus_camera }} outdoor-camera{{ end }}">
+                        <img src="{{ partial "image-url.html" (dict "src" $image "width" 208) }}" alt="" loading="lazy">
+                      </span>
+                    {{ end }}
                     <span class="project-credit">
                       <strong title="{{ .title }}">{{ .short_title | default .title }}</strong>
                       {{ with partial "project-attribution.html" . }}<span>{{ . }}</span>{{ end }}
@@ -72,7 +76,7 @@
           {{ range $i, $topic := . }}
             {{ $sources := slice .demo }}
             {{ with .demos }}{{ $sources = apply . "index" "." "src" }}{{ end }}
-            {{ partial "research-topic-card.html" (dict "topic" . "id" (printf "project-%s-%d" $program.id $i) "clips" (where $demos "original" "in" $sources) "fallback" $media.poster "single" $.single "deferPoster" (gt $i 0)) }}
+            {{ partial "research-topic-card.html" (dict "topic" . "id" (printf "project-%s-%d" $program.id $i) "clips" (where $demos "original" "in" $sources) "single" $.single "deferPoster" (gt $i 0)) }}
           {{ end }}
         </div>
       {{ end }}
@@ -84,7 +88,7 @@
             {{ range . }}
               {{ $output := . }}
               {{ range first 1 (where site.Data.publications "key" .key) }}
-                <li><a href="{{ .project | default .paper }}" target="_blank" rel="noreferrer">{{ $output.label }} <span aria-hidden="true">↗</span></a></li>
+                <li><a href="{{ .project | default .paper }}" target="_blank" rel="noreferrer">{{ $output.label }} · {{ partial "publication-credit.html" . }} <span aria-hidden="true">↗</span></a></li>
               {{ end }}
             {{ end }}
           </ul>

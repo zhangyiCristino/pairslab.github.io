@@ -1,2 +1,6 @@
 {{- $source := .attribution | default "" | string -}}
+{{- with .publication -}}
+  {{- $paper := index (where site.Data.publications "key" .) 0 -}}
+  {{- $source = partial "publication-credit.html" $paper -}}
+{{- end -}}
 {{- return (cond (hasPrefix $source "Ongoing lab prototype") "Lab prototype" $source) -}}

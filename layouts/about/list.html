@@ -7,7 +7,9 @@
         {{ .Content }}
         <div class="about-links">
           <a class="button button-primary" href="{{ "people/" | relURL }}">Meet our team <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="{{ "join/" | relURL }}">Join the lab <span aria-hidden="true">→</span></a>
+          {{ with index site.Data.home_hero 0 }}
+            <a class="text-link" href="{{ .secondary_url | relURL }}">{{ .secondary_label }} <span aria-hidden="true">→</span></a>
+          {{ end }}
         </div>
       </div>
       {{ with .Params.campus }}
@@ -75,22 +77,14 @@
 
   {{ $director := index site.Data.people 0 }}
   {{ with site.GetPage (printf "/people/%s" $director.slug) }}
-    <section class="about-contact" aria-label="Lab Director and contact information">
+    <section class="about-director" aria-labelledby="about-director-name">
       <div class="section-shell about-columns">
-        <div class="about-director">
-          <img src="{{ partial "member-image.html" (dict "page" . "src" .Params.image) }}" alt="" width="144" height="144" loading="lazy" decoding="async">
-          <div>
-            <p class="section-kicker">{{ .Params.role }}</p>
-            <h2>{{ .Title }}</h2>
-            <p>{{ .Params.position }}</p>
-            <a class="text-link" href="{{ .RelPermalink }}">View profile <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
+        <img src="{{ partial "member-image.html" (dict "page" . "src" .Params.image) }}" alt="" width="144" height="144" loading="lazy" decoding="async">
         <div>
-          <h2>Contact the lab</h2>
-          <p>{{ .Params.office }} · HKUST(GZ), Nansha, Guangzhou, China</p>
-          <a href="mailto:{{ .Params.email }}">{{ .Params.email }}</a>
-          <p>Please write in English for applications and inquiries.</p>
+          <p class="section-kicker">{{ .Params.role }}</p>
+          <h2 id="about-director-name">{{ .Title }}</h2>
+          <p>{{ .Params.position }}</p>
+          <a class="text-link" href="{{ .RelPermalink }}">View profile <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>

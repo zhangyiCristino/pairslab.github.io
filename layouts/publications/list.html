@@ -13,7 +13,7 @@
     <div class="page-shell">
       <h1>Publications</h1>
       <div class="page-intro">
-        <p>Research in mobile autonomy, human sensing, robot manipulation and scalable learning.</p>
+        <p>Explore papers and preprints across our four research directions.</p>
       </div>
     </div>
   </section>
@@ -47,7 +47,10 @@
           <span>Topic</span>
           <select data-pub-topic>
             <option value="">All topics</option>
-            {{ range $topics }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+            {{ range where site.Data.research "id" "in" $topics }}
+              <option value="{{ .id }}" title="{{ .display_title }}">{{ .compact_title }}</option>
+            {{ end }}
+            {{ if in $topics "Others" }}<option value="Others">Others</option>{{ end }}
           </select>
         </label>
       </div>

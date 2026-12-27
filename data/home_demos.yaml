@@ -34,9 +34,9 @@ palm-progress:
 agentic-lego-assembly:
   label: A gripper picks up a red brick and fits it onto a baseplate.
   captions: [Brick assembly]
-single-arm-block-stacking:
-  label: A robot arm stacks wooden blocks on a table.
-  captions: [Block stacking]
+vista:
+  label: A simulated humanoid picks up a bottle, carries it around a table and drops it into a recycling bin.
+  captions: [Simulation · 4–8×]
 
 wrist-semg-collection:
   split: 0.477

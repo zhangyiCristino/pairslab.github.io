@@ -723,7 +723,17 @@
 
     const initialTopic = new URLSearchParams(window.location.search).get("topic");
     if (initialTopic && topic) {
-      const matchingOption = Array.from(topic.options).find((option) => option.value === initialTopic);
+      // Older bookmarks used the previous display names as filter values.
+      const legacyTopics = {
+        "Reliable Mobile Autonomy": "robust-autonomy",
+        "Mobile Manipulation": "embodied-autonomy",
+        "Human Motion & Interaction": "human-sensing",
+        "Scalable Robot Learning": "scalable-physical-ai",
+      };
+      const selected = legacyTopics[initialTopic] || initialTopic;
+      const matchingOption = Array.from(topic.options).find(
+        (option) => option.value === selected || option.text === initialTopic
+      );
       if (matchingOption) topic.value = matchingOption.value;
     }
 

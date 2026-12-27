@@ -4,7 +4,7 @@
     {{ $slide := . }}
     {{ with .direction }}
       {{ $direction := index (where site.Data.research "id" .) 0 }}
-      {{ $slide = merge $slide (dict "title" $direction.display_title "image" $direction.cover) }}
+      {{ $slide = merge $slide (dict "name" $direction.compact_title "title" $direction.display_title "image" $direction.cover) }}
     {{ end }}
     {{ $slides = $slides | append $slide }}
   {{ end }}
@@ -74,7 +74,7 @@
     </div>
     <div class="hero-controls" role="group" aria-label="Choose a research direction">
       {{ range $index, $slide := $slides }}
-        <button class="hero-choice" type="button" data-hero-choice{{ with .direction }} data-direction="{{ . }}"{{ end }} aria-pressed="{{ if $index }}false{{ else }}true{{ end }}" aria-label="{{ .name }}" title="{{ .name }}">
+        <button class="hero-choice" type="button" data-hero-choice{{ with .direction }} data-direction="{{ . }}"{{ end }} aria-pressed="{{ if $index }}false{{ else }}true{{ end }}" aria-label="{{ .name }}" title="{{ .title }}">
           <span>{{ .name }}</span>
         </button>
       {{ end }}
@@ -130,7 +130,7 @@
       </div>
       {{ range first 3 (where site.Data.publications "featured" true) }}
         <a class="paper-headline" href="{{ .project | default .paper }}">
-          <span>{{ .venue_short | default .venue }} · {{ .year }}</span><h3>{{ .title }}</h3><span aria-hidden="true">↗</span>
+          <span>{{ partial "publication-credit.html" . }}</span><h3>{{ .title }}</h3><span aria-hidden="true">↗</span>
         </a>
       {{ end }}
     </div>

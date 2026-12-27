@@ -22,7 +22,7 @@
   letter-spacing: -.012em;
   text-wrap: balance;
 }
-.about-columns :is(p, figcaption) a, .about-contact a[href^="mailto"] {
+.about-columns :is(p, figcaption) a {
   color: var(--blue);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -86,26 +86,30 @@
 .about-directions :is(span, a:hover, a:focus-visible) { color: var(--blue); }
 .about-directions span { font: 500 min(3.8cqi, 1.25rem)/1 var(--font-sans); }
 .about-directions .about-number { font-size: min(3cqi, .8rem); font-weight: 650; letter-spacing: .06em; }
-.about-contact { background: #edf6fd; }
-.about-contact .about-columns { padding-block: clamp(34px, 4vw, 60px); }
-.about-director { display: flex; gap: 26px; align-items: center; }
+.about-director { background: #edf6fd; }
+.about-director .about-columns {
+  display: flex;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 26px);
+  padding-block: clamp(34px, 4vw, 60px);
+}
 .about-director img { width: clamp(100px, 12vw, 144px); height: auto; }
-.about-contact h2 { font-size: clamp(1.65rem, 2.4vw, 2.15rem); }
-.about-contact p { margin: 7px 0 0; font-size: .96rem; }
-.about-contact .section-kicker { margin: 0 0 8px; font-size: .75rem; }
-.about-contact .text-link { margin-top: 12px; }
+.about-director h2 { font-size: clamp(1.65rem, 2.4vw, 2.15rem); }
+.about-director p { margin: 7px 0 0; font-size: .96rem; }
+.about-director .section-kicker { margin: 0 0 8px; font-size: .75rem; }
+.about-director .text-link { margin-top: 12px; }
 @media (max-width: 920px) {
   .about-columns { grid-template-columns: 1fr; gap: 28px; max-width: 720px; }
   .about-research figure { grid-area: auto; }
   .about-intro figure img { aspect-ratio: 16 / 9; }
-  .about-contact .about-columns { grid-template-columns: 1fr 1fr; }
-  .about-director { gap: 18px; }
 }
 @media (max-width: 760px) {
   .about-columns h1 { font-size: clamp(2rem, 10vw, 3.3rem); }
-  .about-contact .about-columns { grid-template-columns: 1fr; }
   .about-columns p { font-size: 1rem; }
-  .about-contact .section-kicker { font-size: .74rem; }
+  .about-director .section-kicker { font-size: .74rem; }
   .about-links { gap: 14px 20px; }
   .about-links .button { padding-inline: 16px; }
+}
+@media (max-width: 520px) {
+  .about-director .about-columns { flex-direction: column; text-align: center; }
 }

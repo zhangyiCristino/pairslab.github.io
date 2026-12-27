@@ -62,7 +62,14 @@ preview firenav-dense-smoke.mp4 0 10 3 \
 # Manipulation. Retain the final release in each task.
 preview palm-progress.mp4 0 13 3.7 '[0:v]crop=736:414:110:96'
 preview agentic-lego-assembly.mp4 0 5.8 3.6 '[0:v]crop=720:404:0:254'
-preview single-arm-block-stacking.mp4 4 13.6 8 '[0:v]crop=864:486:290:36'
+# VISTA at 30 fps. Use the close view for pickup and release, and the wide
+# view for the walk around the table. Preserve the recording's timing.
+preview vista.mp4 62 16 14.4 \
+  '[0:v]split=3[pickup][walk][drop];
+   [pickup]trim=end_frame=120,crop=416:234:810:238,scale=640:360:flags=lanczos,setpts=PTS-STARTPTS[a];
+   [walk]trim=start_frame=120:end_frame=360,crop=640:360:104:214,setpts=PTS-STARTPTS[b];
+   [drop]trim=start_frame=360,crop=416:234:810:206,scale=640:360:flags=lanczos,setpts=PTS-STARTPTS[c];
+   [a][b][c]concat=n=3:v=1:a=0,fps=30'
 
 # Motion and interaction. Use one synchronized comparison from each recording.
 preview wrist-semg-collection.mp4 4 10 5.8 \

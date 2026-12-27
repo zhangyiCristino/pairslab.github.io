@@ -1,3 +1,5 @@
+{{ $topic := .topic }}
+{{ with where site.Data.research "id" .topic }}{{ $topic = (index . 0).compact_title }}{{ end }}
 <article class="publication-item{{ if .featured }} is-featured{{ end }}" data-publication
   data-year="{{ .year }}" data-kind="{{ .kind }}" data-topic="{{ .topic }}"
   data-search="{{ lower (printf "%s %s %s" .title .authors .venue) }}">
@@ -8,7 +10,7 @@
   <div class="publication-body">
     <div class="pub-overline">
       <span>{{ .venue }}</span>
-      <span>{{ .topic }}</span>
+      <span>{{ $topic }}</span>
     </div>
     <h3>{{ .title }}</h3>
     <p>{{ .authors }}</p>

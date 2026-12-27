@@ -183,8 +183,11 @@
         select(target, true);
       });
     });
-    const requested = directory && !overview && new URLSearchParams(location.search).get('project');
-    select(requested ? Math.max(0, buttons.findIndex(button => button.dataset.project === requested)) : 0);
+    const requested = directory && !menu && new URLSearchParams(location.search).get('project');
+    const initial = requested && buttons.findIndex(button =>
+      button.dataset.project === requested || button.dataset.previousProject === requested
+    );
+    select(initial > 0 ? initial : 0);
     if (directory && 'ResizeObserver' in window) {
       new ResizeObserver(() => {
         if (buttons[active]) revealButton(buttons[active]);

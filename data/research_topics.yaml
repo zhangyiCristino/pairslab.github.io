@@ -12,7 +12,7 @@ robust-autonomy:
     source_asset: https://guide-navigation.github.io/public/assets/videos/web/wild_02_outdoor.mp4
     project_url: https://guide-navigation.github.io/
     link_label: Explore GUIDE
-    attribution: 2026
+    publication: guide
 
   - title: All-Weather 3D Occupancy with 4D Radar
     short_title: RadarOcc
@@ -25,7 +25,7 @@ robust-autonomy:
     source_asset: https://fangqiangding.com/publication/24-radarocc-neurips/resources/radarocc_gif_demo_snow.gif
     project_url: https://fangqiangding.com/publication/24-radarocc-neurips/
     link_label: Explore RadarOcc
-    attribution: NeurIPS 2024
+    publication: radarocc
 
   - title: 4D Radar Scene Flow Estimation
     short_title: Hidden Gems
@@ -51,10 +51,11 @@ robust-autonomy:
     link_label: Explore Hidden Gems
     attribution: CVPR 2023 Highlight
 
-  - title: Hazard-Aware Navigation in Fire-ground Environment
+  - title: Hazard-Aware Navigation in Fireground Environments
+    previous_slug: hazard-aware-navigation-in-fire-ground-environment
     short_title: FireNav
-    outcome: FireNav evaluates whether a robot reaches its goal in simulated fireground environments without collision or excessive heat exposure. The light smoke and dense smoke views illustrate that dense smoke reduces RGB to near-uniform gray, while thermal still preserves the room layout.
-    summary: FireNav is a simulation benchmark for robot navigation in fireground environments. It provides synchronized RGB, thermal, LiDAR and 4D radar observations under light and dense smoke, and defines safe success as reaching the goal without collision while remaining within limits on peak temperature and cumulative heat exposure.
+    outcome: FireNav tests whether a robot can reach its goal in a simulated fireground environment while avoiding collisions and excessive heat. In dense smoke, the RGB image turns almost uniformly gray, but the thermal image still shows the room’s layout.
+    summary: FireNav is a simulation benchmark for robot navigation in fireground environments. It provides synchronized RGB and thermal images, LiDAR scans and 4D radar measurements in light and dense smoke. To complete a trial successfully, the robot must reach its goal without a collision and stay within limits on both peak temperature and cumulative heat exposure.
     poster: images/research/topics/firenav-light-smoke.jpg
     fit: contain
     demos:
@@ -62,7 +63,7 @@ robust-autonomy:
         label: Light smoke
       - src: media/research/demos/firenav-dense-smoke.mp4
         label: Dense smoke
-    attribution: 2026
+    attribution: Lab prototype
 
 human-sensing:
   - title: Multimodal Human Motion Capture and Mesh Reconstruction
@@ -76,7 +77,7 @@ human-sensing:
     source_asset: https://fanjunqiao.github.io/M4Human-site/static/dataset_videos/combined_output_depth_50.mp4
     project_url: https://fanjunqiao.github.io/M4Human-site/
     link_label: Explore M4Human
-    attribution: CVPR 2026
+    publication: m4human
 
   - title: Wrist-Worn Muscle-Activity Sensing
     short_title: Wrist sensing
@@ -109,7 +110,7 @@ human-sensing:
       - https://thermohands.github.io/resources/annotation_2.mp4
     project_url: https://thermohands.github.io/
     link_label: Explore ThermoHands
-    attribution: SenSys 2025
+    publication: thermohands
 
   - title: mmWave Radar Human Motion Sensing
     short_title: milliFlow
@@ -121,7 +122,7 @@ human-sensing:
     fit: contain
     project_url: https://arxiv.org/abs/2306.17010
     link_label: View milliFlow
-    attribution: ECCV 2024
+    publication: milliflow
 
 embodied-autonomy:
   - title: Progress-Aware Long-Horizon Manipulation
@@ -136,7 +137,7 @@ embodied-autonomy:
     source_asset: https://plan-lab.github.io/projects/palm/static/videos/original.mp4
     project_url: https://plan-lab.github.io/projects/palm/
     link_label: Explore PALM
-    attribution: CVPR 2026
+    publication: palm
 
   - title: Agent-Planned LEGO Assembly with Sim-to-Real Skills
     short_title: Brick assembly
@@ -148,15 +149,14 @@ embodied-autonomy:
     fit: contain
     attribution: Ongoing lab prototype · Not linked to a publication
 
-  - title: Sequential Block Stacking with a Single Arm
-    short_title: Block stacking
-    outcome: One arm picks up and stacks wooden blocks in sequence. We use the task to study how the robot tracks the growing stack and plans the next placement.
-    summary: This lab demonstration follows a single robotic arm as it places blocks in sequence. The setup provides a focused testbed for perception, action sequencing, task-state tracking, and reliable execution as we develop longer and more adaptive manipulation behaviors.
-    media_label: Lab demonstration
-    poster: images/research/topics/single-arm-block-stacking.png
-    demo: media/research/demos/single-arm-block-stacking.mp4
-    fit: contain
-    attribution: Ongoing lab prototype · Not linked to a publication
+  - title: "VISTA: From Language Instructions to Long-Horizon Humanoid Tasks via Video-Generated Skills"
+    short_title: VISTA
+    outcome: VISTA helps a humanoid robot carry out a multi-step task from a single instruction without resetting between steps. It reuses familiar skills, learns missing ones from generated videos and adapts its plan based on the outcome of each action.
+    summary: VISTA turns a natural language instruction into a sequence of skills that a humanoid robot can execute without resets. It retrieves existing skills from a shared library. To learn a missing skill, VISTA trains a residual policy on synthetic video demonstrations while keeping the motion tracker fixed. During execution, VISTA aligns stored reference motions with live targets and uses the observed outcome of each action to decide whether to proceed, retry or replan.
+    media_label: Humanoid simulation
+    poster: images/hero/vista.jpg
+    demo: media/research/demos/vista.mp4
+    attribution: Lab prototype
 
 scalable-physical-ai:
   - title: "TacFoundry: Scaling Tactile Simulation through Touch-Calibrated Digital Cousins"
@@ -168,10 +168,11 @@ scalable-physical-ai:
     demo: media/research/demos/tactile-real-to-sim.mp4
     attribution: Ongoing lab prototype · Not linked to a publication
 
-  - title: "TireCraft: Contact-Faithful Programmatic Real2Sim from Monocular Interaction Videos"
+  - title: "TireCraft: Contact-Faithful Programmatic Real-to-Sim from Monocular Interaction Videos"
+    previous_slug: tirecraft-contact-faithful-programmatic-real2sim-from-monocular-interaction-videos
     short_title: TireCraft
-    outcome: A phone video shows someone pulling open a kitchen drawer. In TireCraft’s simulation, you can also open the oven next to it and the glass cabinet doors above the counter, even though nobody touches them in the video.
-    summary: A phone video shows someone pulling open a kitchen drawer. If you step into the simulated kitchen, can you open the oven next to the drawer or the glass cabinet doors above the counter? TireCraft lets you try both, even though no one touches those doors in the recording. You can also pull out a storage bin in the playroom, open the living room sideboard or try the office filing cabinets one door at a time.
+    outcome: A phone video shows a person opening a kitchen drawer. TireCraft reconstructs the drawer’s motion and simulates how the nearby oven and cabinet doors open, even though they stay closed in the recording.
+    summary: TireCraft builds interactive simulations of indoor scenes from monocular video. It models how objects respond to contact, including parts that remain still in the recording. In the kitchen scene, the simulation reproduces the recorded motion of a sliding drawer and models the hinged motion of the oven and cabinet doors. Other examples include a playroom storage bin, a living room sideboard and office filing cabinets.
     media_label: Real video and Pixel Art
     media_note: In each room, the phone video (left) and Pixel Art reconstruction (right) start in sync. The video then holds on a still frame while TireCraft shows what else can move.
     media_credit: >-
@@ -190,7 +191,7 @@ scalable-physical-ai:
     source_asset: https://radargen.github.io/static/videos/scene_2.mp4
     project_url: https://radargen.github.io/
     link_label: Explore RadarGen
-    attribution: ECCV 2026
+    publication: radargen
 
   - title: Seeking Physics in Diffusion Noise
     short_title: Seeking Physics
@@ -203,4 +204,4 @@ scalable-physical-ai:
     preview: media/research/previews/seeking-physics-v1.mp4
     project_url: https://thegreatestcj.github.io/Physics-in-Noise/
     link_label: Explore Seeking Physics
-    attribution: 2026
+    publication: seeking-physics

@@ -1,5 +1,7 @@
 {{ $topic := .topic }}
+{{ $image := $topic.image | default $topic.poster }}
 <div class="project" id="{{ .id }}">
+  {{ if or .clips $image }}
   <div class="project-media">
     {{ range $clip := .clips }}
       <figure>
@@ -22,7 +24,7 @@
         </figcaption>
       </figure>
     {{ else }}
-      <img src="{{ partial "image-url.html" (dict "src" ($topic.image | default $topic.poster | default .fallback) "width" 1280) }}" loading="lazy" alt="{{ $topic.alt | default $topic.title }}">
+      <img src="{{ partial "image-url.html" (dict "src" $image "width" 1280) }}" loading="lazy" alt="{{ $topic.alt | default $topic.title }}">
     {{ end }}
     {{ if gt (len .clips) 1 }}
       <div class="project-views" role="group" aria-label="Video views">
@@ -35,6 +37,7 @@
     {{ with $topic.media_note }}<p class="project-media-note">{{ . }}</p>{{ end }}
     {{ with $topic.media_credit }}<p class="project-media-credit">{{ . | markdownify }}</p>{{ end }}
   </div>
+  {{ end }}
   <div class="project-text">
     <h3>{{ $topic.title }}</h3>
     {{ if .single }}

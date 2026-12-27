@@ -2,7 +2,7 @@
 
 ## Homepage slideshow
 
-The homepage features one project per direction. Set `featured_demo` in `data/home_hero.yaml` to the stem of a recording listed under that direction in `data/research_topics.yaml`. The current selections are GUIDE, PALM, ThermoHands and TacFoundry. The site uses each project’s `short_title`, `attribution` and `project_url` for credits. A project without an external link points to its entry on the direction page.
+The homepage features one project per direction. Set `featured_demo` in `data/home_hero.yaml` to the stem of a recording listed under that direction in `data/research_topics.yaml`. The current selections are GUIDE, PALM, ThermoHands and TacFoundry. For a paper, set `publication` to its key in `data/publications.yaml` so the project and its demos share the paper’s venue or review status. Use `attribution: Lab prototype` for prototypes. A project without a `project_url` points to its entry on the direction page. When renaming a project, put its old URL slug in `previous_slug` to keep existing bookmarks working.
 
 Use a single view without embedded titles, plots, insets or panel seams. The background for `palm-progress`, for example, is `static/media/home/palm-progress-background.mp4`. Set the direction’s `cover` in `data/research.yaml` to the corresponding still in `images/hero/`. The cover also appears on Research and when the background is unavailable. Leave `featured_demo` empty for a still image without a recording link.
 
@@ -30,7 +30,7 @@ The Research overview and direction pages read `data/research_topics.yaml` in fi
 
 Use `short_title` for the project selector and `outcome` for one or two sentences describing the work and what the demo shows. Both are optional. The overview falls back to `title` and a short excerpt from `summary`. The direction page shows the full summary. An image-only project can use `image` and `alt`. For multiple recordings, give each a short `label` so visitors can switch views. Each view opens its own full recording.
 
-The four links at the top of Research use `compact_title`, `cover` and `example` from `data/research.yaml`. The navigation and mascot passport share the same short name. The homepage chapter labels use `name` from `data/home_hero.yaml`. Each section uses the official `display_title`, with `focus` on the overview and the original `paragraphs` on the direction page.
+The four links at the top of Research use `compact_title`, `cover` and `example` from `data/research.yaml`. The homepage, Research navigation, publication filters and mascot passport share the same short names. Use the direction’s `id` as a paper’s `topic` in `data/publications.yaml`. Each section uses the official `display_title`, with `focus` on the overview and `paragraphs` on the direction page. In `outputs`, use the paper key and a short label without the venue or year. The site reads these from the publication record.
 
 The outdoor navigation preview uses `focus_camera` to keep its depth inset outside the preview frame. Omit this setting for ordinary videos. The full recording always retains its original framing.
 

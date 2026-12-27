@@ -47,6 +47,8 @@
   height: 100%;
   object-fit: cover;
 }
+/* Keep the wristband and the signal traces in the same frame. */
+.direction-card[href="#human-sensing"] img { object-position: 28% center; }
 .direction-caption {
   position: absolute;
   inset: 0;
@@ -184,6 +186,7 @@
 @media (max-width: 690px) {
   .direction-deck { --front: 72%; --travel: 30%; --arrow: 34px; }
   .direction-card { aspect-ratio: 1.08; }
+  .direction-card[href="#human-sensing"] img { object-position: 39% center; }
   .is-ready .direction-step { width: calc((100% - var(--front)) / 2 + 12px); margin-inline: -12px; }
   .direction-card[data-place="left"] img { translate: -26% 0; }
   .direction-card[data-place="right"] img { translate: 31% 0; }
@@ -408,6 +411,11 @@
   padding-bottom: 24px;
   overflow-wrap: anywhere;
 }
+.project-text:only-child {
+  grid-column: 1 / -1;
+  max-width: 80ch;
+  margin-inline: auto;
+}
 .project-text h3 {
   color: var(--navy-2);
   font-size: clamp(1.42rem, 1.92vw, 1.72rem);
@@ -516,6 +524,7 @@ html:not(.js) video[data-poster] { display: none; }
   line-height: 1.32;
   font-variant-numeric: tabular-nums;
 }
+.project-credit:only-child { grid-column: 1 / -1; text-align: center; }
 .project-credit strong {
   font-size: 1.08rem;
   font-weight: 640;

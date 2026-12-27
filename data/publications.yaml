@@ -4,7 +4,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Mobile Manipulation
+  topic: embodied-autonomy
   image: images/publications/rain.jpg
   paper: https://arxiv.org/pdf/2610.19765
   project: https://rain-policy.github.io/
@@ -15,7 +15,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Mobile Manipulation
+  topic: embodied-autonomy
   image: images/publications/affordance-survey.jpg
   paper: https://www.preprints.org/manuscript/202610.0392
   project: https://jingliangli.com/affordance-survey/
@@ -27,7 +27,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   image: images/publications/radar2plan.jpg
   paper: https://arxiv.org/pdf/2610.06121v1
 
@@ -38,7 +38,7 @@
   venue_short: IEEE TNSRE
   year: 2026
   kind: Journal
-  topic: Human Motion & Interaction
+  topic: human-sensing
   featured: true
   image: images/publications/mld.jpg
   paper: https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=11657452
@@ -50,7 +50,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   featured: true
   image: images/publications/guide.jpg
   paper: https://arxiv.org/pdf/2606.10832
@@ -62,7 +62,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Scalable Robot Learning
+  topic: scalable-physical-ai
   featured: true
   image: images/publications/physion-eval.jpg
   paper: https://arxiv.org/pdf/2603.19607
@@ -74,7 +74,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Scalable Robot Learning
+  topic: scalable-physical-ai
   paper: https://arxiv.org/pdf/2603.14294
   project: https://thegreatestcj.github.io/Physics-in-Noise/
 
@@ -84,7 +84,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2602.11554
 
 - key: wavelet-radar
@@ -93,7 +93,7 @@
   venue: Under Review
   year: 2026
   kind: Preprint
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2512.22972
 
 - key: radargen
@@ -102,7 +102,7 @@
   venue: ECCV 2026
   year: 2026
   kind: Conference
-  topic: Scalable Robot Learning
+  topic: scalable-physical-ai
   paper: https://arxiv.org/pdf/2512.17897
   project: https://radargen.github.io/
 
@@ -112,7 +112,7 @@
   venue: CVPR 2026
   year: 2026
   kind: Conference
-  topic: Mobile Manipulation
+  topic: embodied-autonomy
   featured: true
   image: images/publications/palm.jpg
   paper: https://arxiv.org/pdf/2601.07060
@@ -124,7 +124,7 @@
   venue: CVPR 2026
   year: 2026
   kind: Conference
-  topic: Human Motion & Interaction
+  topic: human-sensing
   featured: true
   image: images/featured-m4human.jpg
   paper: https://arxiv.org/pdf/2512.12378
@@ -147,7 +147,7 @@
   venue: RSS Pioneers 2025
   year: 2025
   kind: Workshop
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://openreview.net/pdf?id=sBqpiose0E
   project: https://sites.google.com/view/rsspioneers2025/participants
   video: https://youtu.be/Ol84t57lY40
@@ -156,9 +156,10 @@
   title: "Dexterous Manipulation through Imitation Learning: A Survey"
   authors: "Shan An, Ziyu Meng, Chao Tang, Yuning Zhou, Tengyu Liu, Fangqiang Ding, Shufang Zhang, Yao Mu, Ran Song, Wei Zhang, Zeng-Guang Hou, Hong Zhang"
   venue: IEEE Transactions on Automation Science and Engineering
+  venue_short: T-ASE
   year: 2025
   kind: Journal
-  topic: Mobile Manipulation
+  topic: embodied-autonomy
   paper: https://arxiv.org/pdf/2504.03515
 
 - key: apto
@@ -174,9 +175,10 @@
   title: "ThermoHands: A Benchmark for 3D Hand Pose Estimation from Egocentric Thermal Images"
   authors: "Fangqiang Ding, Yunzhou Zhu, Xiangyu Wen, Gaowen Liu, Chris Xiaoxuan Lu"
   venue: ACM SenSys 2025
+  venue_short: SenSys
   year: 2025
   kind: Conference
-  topic: Human Motion & Interaction
+  topic: human-sensing
   image: images/featured-thermohands.jpg
   paper: https://arxiv.org/pdf/2403.09871
   project: https://thermohands.github.io/
@@ -190,7 +192,7 @@
   venue: NeurIPS 2024
   year: 2024
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   image: images/featured-radarocc.jpg
   paper: https://arxiv.org/pdf/2405.14014
   project: https://toytiny.github.io/publication/24-radarocc-neurips/
@@ -204,7 +206,7 @@
   venue: ECCV 2024
   year: 2024
   kind: Conference
-  topic: Human Motion & Interaction
+  topic: human-sensing
   image: images/featured-milliflow.jpg
   paper: https://arxiv.org/pdf/2306.17010
   code: https://github.com/Toytiny/milliFlow
@@ -215,9 +217,10 @@
   title: "Forecasting Backdraft with Multimodal Method: Fusion of Fire Image and Sensor Data"
   authors: "Tianhang Zhang, Fangqiang Ding, Zilong Wang, Fu Xiao, Chris Xiaoxuan Lu, Xinyan Huang"
   venue: Engineering Applications of Artificial Intelligence
+  venue_short: EAAI
   year: 2024
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://doi.org/10.1016/j.engappai.2024.107939
 
 - key: ratrack
@@ -226,7 +229,7 @@
   venue: ICRA 2024
   year: 2024
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2309.09737
   code: https://github.com/LJacksonPan/RaTrack
   video: https://www.youtube.com/watch?v=IxfyCWyNhfw
@@ -237,7 +240,7 @@
   venue: CVPR 2023
   year: 2023
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   image: images/publications/hidden-gems.jpg
   paper: https://arxiv.org/pdf/2303.00462
   project: https://toytiny.github.io/publication/23-cmflow-cvpr/
@@ -249,9 +252,10 @@
   title: All-Day Object Tracking for Unmanned Aerial Vehicle
   authors: "Bowen Li, Changhong Fu, Fangqiang Ding, Junjie Ye, Fuling Lin"
   venue: IEEE Transactions on Mobile Computing
+  venue_short: TMC
   year: 2023
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2101.08446
   code: https://github.com/vision4robotics/ADTrack_v2
   video: https://www.youtube.com/watch?v=cJMUKF4J38A
@@ -260,9 +264,10 @@
   title: Self-Supervised Scene Flow Estimation with 4D Automotive Radar
   authors: "Fangqiang Ding, Zhijun Pan, Yimin Deng, Jianning Deng, Chris Xiaoxuan Lu"
   venue: IEEE Robotics and Automation Letters
+  venue_short: RA-L
   year: 2022
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2203.01137
   project: https://toytiny.github.io/publication/22-raflow-ral/
   code: https://github.com/Toytiny/RaFlow
@@ -274,7 +279,7 @@
   venue: IEEE Transactions on Industrial Electronics
   year: 2022
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://ieeexplore.ieee.org/document/9457090
   code: https://github.com/vision4robotics/MRCF-Tracker
   video: https://www.youtube.com/watch?v=XzkreAPynE4
@@ -285,7 +290,7 @@
   venue: ICRA 2022
   year: 2022
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2203.01516
   code: https://github.com/vision4robotics/Ad2Attack
   video: https://www.bilibili.com/video/BV1S44y1b7xC/
@@ -296,7 +301,7 @@
   venue: IEEE Geoscience and Remote Sensing Magazine
   year: 2022
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://ieeexplore.ieee.org/document/9445732
   code: https://github.com/vision4robotics/DCFTracking4UAV
   video: https://www.youtube.com/watch?v=LPdmTjt5Nv0
@@ -307,7 +312,7 @@
   venue: Engineering Applications of Artificial Intelligence
   year: 2021
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://doi.org/10.1016/j.engappai.2020.104116
   code: https://github.com/vision4robotics/DR2Track/tree/master/DR2Track2
   video: https://www.youtube.com/watch?v=49ko4Roexsw
@@ -318,7 +323,7 @@
   venue: ICRA 2021
   year: 2021
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2106.02495
   code: https://github.com/vision4robotics/ADTrack
   video: https://www.youtube.com/watch?v=8ZnGOwoqDZ8
@@ -329,7 +334,7 @@
   venue: IEEE Transactions on Multimedia
   year: 2021
   kind: Journal
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://ieeexplore.ieee.org/document/9565346
   code: https://github.com/vision4robotics/SRECF-Tracker/tree/master/SRECF%20(TMM)
   video: https://www.youtube.com/watch?v=4EaLxvz8_Sw
@@ -340,7 +345,7 @@
   venue: ICRA 2021
   year: 2021
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2106.08073
   code: https://github.com/vision4robotics/MSCF-tracker
   video: https://www.youtube.com/watch?v=4EPGBCuatxU
@@ -351,7 +356,7 @@
   venue: CVPR 2020
   year: 2020
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://openaccess.thecvf.com/content_CVPR_2020/papers/Li_AutoTrack_Towards_High-Performance_Visual_Tracking_for_UAV_With_Automatic_Spatio-Temporal_CVPR_2020_paper.pdf
   code: https://github.com/vision4robotics/AutoTrack
   video: https://www.youtube.com/watch?v=2w8Mophui1k
@@ -362,7 +367,7 @@
   venue: IROS 2020
   year: 2020
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2008.03915
   code: https://github.com/vision4robotics/JSAR-Tracker
   video: https://www.youtube.com/watch?v=wNFhkpH6osk
@@ -373,7 +378,7 @@
   venue: IROS 2020
   year: 2020
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/2008.03912
   code: https://github.com/vision4robotics/DR2Track/tree/master/DR2Track1
   video: https://www.youtube.com/watch?v=HQz_xIu9XOc
@@ -384,7 +389,7 @@
   venue: IROS 2020
   year: 2020
   kind: Conference
-  topic: Reliable Mobile Autonomy
+  topic: robust-autonomy
   paper: https://arxiv.org/pdf/1909.10989
   code: https://github.com/vision4robotics/AMCF-tracker
   video: https://www.youtube.com/watch?v=CGH5o2J1ohI

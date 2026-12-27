@@ -1,0 +1,6 @@
+{{- /* Conference names often include the year already. A review status has no publication year. */ -}}
+{{- $credit := .venue_short | default .venue -}}
+{{- if and (ne .venue "Under Review") (not (hasSuffix $credit (string .year))) -}}
+  {{- $credit = printf "%s %d" $credit .year -}}
+{{- end -}}
+{{- return $credit -}}

@@ -10,7 +10,7 @@
       </button>
       {{ range site.Data.research }}
         <a class="direction-card" href="#{{ .id }}">
-          <img src="{{ partial "image-url.html" (dict "src" .cover "width" 1280) }}" alt="" draggable="false">
+          <img src="{{ partial "image-url.html" (dict "src" (.card_cover | default .cover) "width" 1280) }}" alt="" draggable="false">
           <span class="direction-caption">
             <strong>{{ .compact_title }}</strong>
             {{ .example }}
